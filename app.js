@@ -468,7 +468,7 @@
   const conf = {
     video: { ph: 'Название видео или ссылка на YouTube', hint: 'Результаты откроются на YouTube. Ссылку на видео можно вставить сюда — оно откроется прямо на сайте, и его можно будет скачать.',
              url: (t) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(t) },
-    music: { ph: 'Исполнитель или песня, например: Любэ Конь', hint: 'Результаты Sefon откроются прямо здесь — нажмите на песню, затем «Скачать».',
+    music: { ph: 'Исполнитель или песня, например: Любэ Конь', hint: 'Результаты Sefon откроются в новой вкладке (Sefon не разрешает показывать себя внутри других сайтов) — нажмите на песню, затем «Скачать».',
              url: (t) => 'https://sefon.pro/search/?q=' + encodeURIComponent(t) },
     movie: { ph: 'Название фильма, например: Брат 2', hint: 'Результаты Malosolka откроются прямо здесь. Как выбрать версию — в инструкции «Скачать фильм» ниже.',
              url: (t) => 'https://ru.malosolka.su/index.php?do=search&subaction=search&story=' + encodeURIComponent(t) },
@@ -498,7 +498,7 @@
     if (!t) { q.focus(); return; }
     const id = ytId(t);
     if (id) { setWhere('video'); showVideo(id); return; }
-    if (where !== 'video' && window.openInside) window.openInside(conf[where].url(t));
+    if (where === 'movie' && window.openInside) window.openInside(conf[where].url(t));
     else window.open(conf[where].url(t), '_blank', 'noopener');
   });
   q.addEventListener('input', () => { if (ytId(q.value)) hint.textContent = 'Это ссылка на видео — нажмите «Найти», и оно откроется прямо здесь.'; });
