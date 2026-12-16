@@ -476,12 +476,15 @@
   // запасные сайты — если на основном не нашлось
   const alts = {
     music: [
+      { name: 'Zaycev.net', url: (t) => 'https://zaycev.net/?query_search=' + encodeURIComponent(t),
+        tip: 'Zaycev откроется в новой вкладке: нажмите на песню, затем кнопку скачивания.' },
       { name: 'YouTube → MP3', url: (t) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(t),
         tip: 'Найдите песню на YouTube, скопируйте ссылку и вставьте её во вкладку «Видео» — под видео нажмите «Скачать» и на SaveFrom выберите вариант «Аудио» или MP3.' },
     ],
     movie: [
-      { name: 'YouTube (фильм целиком)', url: (t) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(t + ' фильм целиком'),
-        tip: 'Многие старые и советские фильмы выложены на YouTube целиком. Скопируйте ссылку и вставьте во вкладку «Видео» — там же можно скачать.' },
+      { name: 'Pureshka', inside: true, url: (t) => 'https://pureshka.com/index.php?do=search&subaction=search&story=' + encodeURIComponent(t) },
+      { name: 'Fast-torrent', url: () => 'http://fast-torrent.club/',
+        tip: 'Fast-torrent откроется на главной странице — введите название фильма в поиск на самом сайте.' },
     ],
   };
   const altBox = document.getElementById('finder-alt');
@@ -495,8 +498,9 @@
       b.onclick = () => {
         const t = q.value.trim();
         if (!t) { q.focus(); return; }
-        if (a.tip) hint.textContent = a.tip;
-        window.open(a.url(t), '_blank', 'noopener');
+        hint.textContent = a.tip || conf[where].hint;
+        if (a.inside && window.openInside) window.openInside(a.url(t));
+        else window.open(a.url(t), '_blank', 'noopener');
       };
       altBox.appendChild(b);
     });
@@ -541,7 +545,7 @@
   const frame = document.getElementById('viewer-frame'), title = document.getElementById('viewer-title'),
         host = document.getElementById('viewer-host'), ext = document.getElementById('viewer-ext'),
         loading = document.getElementById('viewer-loading');
-  const names = { 'sefon.pro': 'Музыка — Sefon', 'ru.malosolka.su': 'Фильмы — Malosolka' };
+  const names = { 'sefon.pro': 'Музыка — Sefon', 'ru.malosolka.su': 'Фильмы — Malosolka', 'pureshka.com': 'Фильмы — Pureshka' };
 
   function open(url) {
     const h = new URL(url).hostname;
