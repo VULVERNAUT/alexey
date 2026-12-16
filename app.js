@@ -344,10 +344,38 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ messages: payload() }),
       });
-      const data = await r.json().catch(() => ({}));
       if (r.status === 413) throw new Error('Файлы слишком большие. Попробуйте отправить их по одному.');
-      if (!r.ok || !data.text) throw new Error(data.error || 'Помощник сейчас не отвечает. Попробуйте ещё раз через минуту.');
-      reply = { role: 'assistant', text: data.text };
+      const type = r.headers.get('content-type') || '';
+      if (r.ok && type.startsWith('text/plain') && r.body) {
+        // ответ приходит по кусочкам — показываем текст по мере написания
+        const live = document.createElement('div');
+        live.className = 'msg bot';
+        typing.replaceWith(live);
+        const reader = r.body.getReader(), dec = new TextDecoder();
+        let acc = '', frame = 0;
+        const paint = () => {
+          frame = 0; live.innerHTML = md(acc);
+          if (log.scrollHeight - log.scrollTop - log.clientHeight < 120) log.scrollTop = log.scrollHeight;
+        };
+        try {
+          for (;;) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            acc += dec.decode(value, { stream: true });
+            if (!frame) frame = requestAnimationFrame(paint);
+          }
+        } catch (_) {
+          if (!acc) throw new TypeError('stream');
+          acc += '\n\n(ответ прервался — можно спросить ещё раз)';
+        }
+        acc = acc.trim();
+        if (!acc) throw new Error('Помощник сейчас не отвечает. Попробуйте ещё раз через минуту.');
+        reply = { role: 'assistant', text: acc };
+      } else {
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok || !data.text) throw new Error(data.error || 'Помощник сейчас не отвечает. Попробуйте ещё раз через минуту.');
+        reply = { role: 'assistant', text: data.text };
+      }
     } catch (e) {
       const m = e instanceof TypeError ? 'Нет связи с помощником. Проверьте интернет и попробуйте ещё раз.' : e.message;
       reply = { role: 'assistant', text: m, error: true };

@@ -75,8 +75,9 @@ function allowedOrigin(origin) {
   return '';
 }
 
-async function callGemini(model, key, contents, withSearch) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model.name}:generateContent`;
+// Открывает потоковый ответ Gemini (текст приходит кусочками по мере написания).
+async function openStream(model, key, contents, withSearch) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model.name}:streamGenerateContent?alt=sse`;
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), model.timeout || 12000);
   const r = await fetch(url, {
@@ -93,9 +94,33 @@ async function callGemini(model, key, contents, withSearch) {
       ...(withSearch ? { tools: [{ google_search: {} }] } : {}),
     }),
   });
-  const data = await r.json().catch(() => ({}));
-  clearTimeout(timer);
-  return { ok: r.ok, status: r.status, data };
+  if (!r.ok) {
+    const data = await r.json().catch(() => ({}));
+    clearTimeout(timer);
+    return { ok: false, status: r.status, data };
+  }
+  return { ok: true, status: 200, r, ctrl, timer };
+}
+
+// Достаёт из потока SSE только текст ответа (без «мыслей» модели).
+async function* sseTexts(body) {
+  const dec = new TextDecoder();
+  let buf = '';
+  for await (const chunk of body) {
+    buf += dec.decode(chunk, { stream: true });
+    let i;
+    while ((i = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, i).trim();
+      buf = buf.slice(i + 1);
+      if (!line.startsWith('data:')) continue;
+      try {
+        const d = JSON.parse(line.slice(5));
+        const t = (d.candidates?.[0]?.content?.parts || [])
+          .filter((p) => p.text && !p.thought).map((p) => p.text).join('');
+        if (t) yield t;
+      } catch (_) { /* неполная строка — пропускаем */ }
+    }
+  }
 }
 
 module.exports = async function handler(req, res) {
@@ -153,25 +178,46 @@ module.exports = async function handler(req, res) {
   let search = process.env.ENABLE_SEARCH === '1';
   let last;
   const tried = [];
-  for (const model of MODELS) {
+  // два круга: если все модели разом перегружены, ждём полторы секунды и пробуем снова
+  const plan = [...MODELS, null, ...MODELS.slice(0, 3)];
+  attempts: for (const model of plan) {
+    if (!model) { await new Promise((r) => setTimeout(r, 1500)); continue; }
     const t0 = Date.now();
     try {
-      last = await callGemini(model, key, contents, search);
-      if (search && last.status === 429) { search = false; last = await callGemini(model, key, contents, false); }
+      last = await openStream(model, key, contents, search);
+      if (search && last.status === 429) { search = false; last = await openStream(model, key, contents, false); }
+      if (last.ok) {
+        const it = sseTexts(last.r.body)[Symbol.asyncIterator]();
+        const first = await it.next(); // ждём первые слова (пока действует таймер)
+        clearTimeout(last.timer);
+        if (first.done) {
+          last = { ok: false, status: 502, data: { error: { message: 'Пустой ответ модели' } } };
+        } else {
+          tried.push(`${model.name}:200:${Date.now() - t0}ms`);
+          const guard = setTimeout(() => last.ctrl.abort(), 50000);
+          res.statusCode = 200;
+          res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+          res.setHeader('Cache-Control', 'no-cache, no-transform');
+          res.setHeader('X-Accel-Buffering', 'no');
+          res.setHeader('X-Models', tried.join(', '));
+          res.write(first.value);
+          try {
+            for (let n = await it.next(); !n.done; n = await it.next()) res.write(n.value);
+          } catch (e) {
+            console.error('stream cut', String(e));
+          }
+          clearTimeout(guard);
+          return res.end();
+        }
+      }
     } catch (e) {
+      if (last && last.timer) clearTimeout(last.timer);
       last = { ok: false, status: 502, data: { error: { message: String(e) } } };
     }
     tried.push(`${model.name}:${last.status}:${Date.now() - t0}ms`);
     res.setHeader('X-Models', tried.join(', '));
-    if (last.ok) {
-      const parts = (last.data.candidates?.[0]?.content?.parts || [])
-        .filter((p) => p.text && !p.thought);
-      const text = parts.map((p) => p.text).join('').trim();
-      if (text) return res.status(200).json({ text });
-      last = { ok: false, status: 502, data: { error: { message: 'Пустой ответ модели' } } };
-    }
     // На следующую модель переходим только при «временных» ошибках
-    if (![400, 404, 429, 500, 502, 503, 504].includes(last.status)) break;
+    if (![400, 404, 429, 500, 502, 503, 504].includes(last.status)) break attempts;
   }
   console.error('Gemini error', last && last.status, JSON.stringify(last && last.data).slice(0, 500));
   return res.status(502).json({ error: 'Помощник сейчас не может ответить. Попробуйте ещё раз через минуту.' });
