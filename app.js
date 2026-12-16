@@ -7,15 +7,30 @@
   const API_URL = onGithub ? cfg.VERCEL_API_URL : '/api/chat';
 
   const STORE = 'alexey-chat-v1';
+  const MAX_FILES = 4;
+  const MAX_PDF = 3.2 * 1024 * 1024;      // байт
+  const MAX_PAYLOAD = 3.8 * 1024 * 1024;  // лимит Vercel ~4.5 МБ
+  const MAX_TEXT = 100000;                // символов из текстового файла
+
   const $ = (s) => document.querySelector(s);
   const chat = $('#chat'), log = $('#chat-log'), form = $('#chat-form'),
-        input = $('#chat-input'), send = $('#chat-send'), expandBtn = $('#chat-expand');
+        input = $('#chat-input'), send = $('#chat-send'), expandBtn = $('#chat-expand'),
+        fileInput = $('#chat-file'), pendingBox = $('#chat-pending');
 
   let history = [];
   try { history = JSON.parse(localStorage.getItem(STORE)) || []; } catch (_) { history = []; }
   let busy = false;
+  let pending = [];                 // файлы, выбранные для следующего сообщения
+  const fileData = new Map();       // id сообщения -> полные данные файлов (только в памяти)
 
-  const save = () => { try { localStorage.setItem(STORE, JSON.stringify(history.slice(-60))); } catch (_) {} };
+  function save() {
+    const trimmed = history.slice(-60);
+    try { localStorage.setItem(STORE, JSON.stringify(trimmed)); }
+    catch (_) {
+      // не хватило места — убираем миниатюры
+      try { localStorage.setItem(STORE, JSON.stringify(trimmed.map((m) => m.files ? { ...m, files: m.files.map(({ name, kind }) => ({ name, kind })) } : m))); } catch (_) {}
+    }
+  }
 
   // ---------- безопасный мини-markdown ----------
   function esc(s) {
@@ -57,12 +72,143 @@
     return text.replace(/^\s*([-*_])(\s*\1){2,}\s*$/gm, '').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/^\s*#{1,6}\s+/gm, '');
   }
 
+  // ---------- чтение файлов ----------
+  const toBase64 = (buf) => {
+    const bytes = new Uint8Array(buf); let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  };
+
+  function loadImage(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('img')); };
+      img.src = url;
+    });
+  }
+  function drawJpeg(img, max, q) {
+    const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', q);
+  }
+
+  // Достаём текст из Word (.docx): это zip-архив, текст лежит в word/document.xml
+  async function docxText(buf) {
+    const dv = new DataView(buf);
+    let eocd = -1;
+    for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 66000); i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error('docx');
+    const count = dv.getUint16(eocd + 10, true);
+    let p = dv.getUint32(eocd + 16, true);
+    const dec = new TextDecoder();
+    for (let n = 0; n < count; n++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) break;
+      const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+      const nlen = dv.getUint16(p + 28, true), elen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true);
+      const off = dv.getUint32(p + 42, true);
+      const name = dec.decode(new Uint8Array(buf, p + 46, nlen));
+      if (name === 'word/document.xml') {
+        const start = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true);
+        let data = new Uint8Array(buf, start, csize);
+        if (method === 8) {
+          const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+          data = new Uint8Array(await new Response(stream).arrayBuffer());
+        }
+        const xml = dec.decode(data);
+        return xml
+          .replace(/<w:tab\/>/g, '\t').replace(/<w:br[^>]*\/>/g, '\n').replace(/<\/w:p>/g, '\n')
+          .replace(/<[^>]+>/g, '')
+          .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&')
+          .replace(/\n{3,}/g, '\n\n').trim();
+      }
+      p += 46 + nlen + elen + clen;
+    }
+    throw new Error('docx');
+  }
+
+  async function readFile(file) {
+    const name = file.name || 'файл';
+    const ext = (name.split('.').pop() || '').toLowerCase();
+    if (file.type.startsWith('image/') || ['heic', 'heif'].includes(ext)) {
+      try {
+        const img = await loadImage(file);
+        const full = drawJpeg(img, 1600, 0.85);
+        return { name, kind: 'image', mime: 'image/jpeg', data: full.split(',')[1], thumb: drawJpeg(img, 240, 0.7) };
+      } catch (_) {
+        // браузер не умеет показать (например, HEIC с iPhone) — отправим как есть
+        if (file.size > MAX_PDF) throw new Error(`Фото «${name}» слишком большое.`);
+        const mime = file.type || (ext === 'heic' ? 'image/heic' : 'image/heif');
+        return { name, kind: 'image', mime, data: toBase64(await file.arrayBuffer()) };
+      }
+    }
+    if (file.type === 'application/pdf' || ext === 'pdf') {
+      if (file.size > MAX_PDF) throw new Error(`PDF «${name}» больше 3 МБ — такой файл не отправить.`);
+      return { name, kind: 'file', mime: 'application/pdf', data: toBase64(await file.arrayBuffer()) };
+    }
+    if (ext === 'docx') {
+      let text;
+      try { text = await docxText(await file.arrayBuffer()); }
+      catch (_) { throw new Error(`Не получилось прочитать «${name}». Сохраните его как PDF и отправьте ещё раз.`); }
+      return { name, kind: 'file', text: text.slice(0, MAX_TEXT) };
+    }
+    if (ext === 'doc') throw new Error(`Старый формат .doc не поддерживается. Откройте «${name}» в Word и сохраните как .docx или PDF.`);
+    if (file.type.startsWith('text/') || ['txt', 'csv', 'md', 'json'].includes(ext)) {
+      return { name, kind: 'file', text: (await file.text()).slice(0, MAX_TEXT) };
+    }
+    throw new Error(`Файл «${name}» не подходит. Можно отправить фото, PDF, Word (.docx) или текстовый файл.`);
+  }
+
+  async function addFiles(list) {
+    for (const f of Array.from(list)) {
+      if (pending.length >= MAX_FILES) { notice(`Можно прикрепить не больше ${MAX_FILES} файлов за раз.`); break; }
+      try { pending.push(await readFile(f)); }
+      catch (e) { notice(e.message); }
+    }
+    renderPending();
+    input.focus();
+  }
+
+  const X_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const FILE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>';
+
+  function renderPending() {
+    pendingBox.innerHTML = '';
+    pending.forEach((f, i) => {
+      const chip = document.createElement('div');
+      chip.className = 'pchip';
+      chip.innerHTML = (f.thumb ? `<img src="${f.thumb}" alt="">` : FILE_ICON) + `<span></span><button type="button" title="Убрать" aria-label="Убрать">${X_ICON}</button>`;
+      chip.querySelector('span').textContent = f.name;
+      chip.querySelector('button').onclick = () => { pending.splice(i, 1); renderPending(); };
+      pendingBox.appendChild(chip);
+    });
+  }
+
+  function notice(text) {
+    history.push({ role: 'assistant', text, error: true });
+    render();
+  }
+
   // ---------- отрисовка ----------
   function bubble(m) {
     const div = document.createElement('div');
     if (m.role === 'user') {
       div.className = 'msg user';
-      div.textContent = m.text;
+      if (m.files && m.files.length) {
+        const box = document.createElement('div'); box.className = 'msg-files';
+        m.files.forEach((f) => {
+          if (f.thumb) { const im = document.createElement('img'); im.src = f.thumb; im.alt = f.name; box.appendChild(im); }
+          else { const c = document.createElement('span'); c.className = 'fchip'; c.textContent = (f.kind === 'image' ? 'Фото: ' : 'Файл: ') + f.name; box.appendChild(c); }
+        });
+        div.appendChild(box);
+      }
+      if (m.text) div.appendChild(document.createTextNode(m.text));
     } else {
       div.className = 'msg bot' + (m.error ? ' err' : '');
       div.innerHTML = md(m.text);
@@ -70,7 +216,7 @@
         const tools = document.createElement('div');
         tools.className = 'msg-tools';
         const copy = document.createElement('button');
-        copy.type = 'button'; copy.textContent = '📋 Копировать';
+        copy.type = 'button'; copy.textContent = 'Копировать';
         copy.onclick = async () => {
           const t = plain(m.text);
           try { await navigator.clipboard.writeText(t); }
@@ -78,7 +224,7 @@
             const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta);
             ta.select(); document.execCommand('copy'); ta.remove();
           }
-          copy.textContent = '✅ Скопировано'; setTimeout(() => (copy.textContent = '📋 Копировать'), 1800);
+          copy.textContent = 'Скопировано'; setTimeout(() => (copy.textContent = 'Копировать'), 1800);
         };
         tools.appendChild(copy);
         div.appendChild(tools);
@@ -90,10 +236,10 @@
   function hello() {
     const d = document.createElement('div');
     d.className = 'chat-hello';
-    d.innerHTML = '<div class="big-emoji">👋</div><p><b>Здравствуйте, Алексей!</b><br>Я ваш помощник. Спросите что угодно — как что-то сделать на компьютере, или попросите написать письмо или текст.</p>';
+    d.innerHTML = '<p>Здравствуйте, Алексей! Спросите что угодно, попросите написать текст или прикрепите фото или документ — скрепка слева от поля ввода.</p>';
     const sugs = document.createElement('div');
     sugs.className = 'chat-sugs';
-    ['Как скачать видео с YouTube?', 'Как зайти в WhatsApp на компьютере?', 'Напиши поздравление другу', 'Составь письмо начальнику'].forEach((q) => {
+    ['Как скачать видео с YouTube?', 'Как зайти в WhatsApp на компьютере?', 'Составь письмо начальнику'].forEach((q) => {
       const b = document.createElement('button'); b.type = 'button'; b.textContent = q;
       b.onclick = () => ask(q); sugs.appendChild(b);
     });
@@ -116,27 +262,73 @@
   function closeChat() { chat.hidden = true; document.body.classList.remove('chat-open'); }
   document.querySelectorAll('[data-open-chat]').forEach((b) => b.addEventListener('click', openChat));
   $('#chat-close').onclick = closeChat;
-  expandBtn.onclick = () => {
-    const big = chat.classList.toggle('big');
-    expandBtn.textContent = big ? '⤡' : '⤢';
+  function setBig(big) {
+    chat.classList.toggle('big', big);
     expandBtn.title = big ? 'Свернуть' : 'Развернуть';
+    expandBtn.setAttribute('aria-label', expandBtn.title);
+  }
+  expandBtn.onclick = () => {
+    const big = !chat.classList.contains('big');
+    setBig(big);
     try { localStorage.setItem(STORE + '-big', big ? '1' : ''); } catch (_) {}
     log.scrollTop = log.scrollHeight;
   };
-  try { if (localStorage.getItem(STORE + '-big')) { chat.classList.add('big'); expandBtn.textContent = '⤡'; expandBtn.title = 'Свернуть'; } } catch (_) {}
+  try { if (localStorage.getItem(STORE + '-big')) setBig(true); } catch (_) {}
   $('#chat-clear').onclick = () => {
     if (!history.length) return;
-    if (confirm('Очистить всю переписку с помощником?')) { history = []; save(); render(); }
+    if (confirm('Очистить всю переписку с помощником?')) { history = []; fileData.clear(); save(); render(); }
   };
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !chat.hidden) closeChat(); });
 
+  // ---------- файлы: скрепка, перетаскивание, вставка ----------
+  $('#chat-attach').onclick = () => fileInput.click();
+  fileInput.onchange = () => { addFiles(fileInput.files); fileInput.value = ''; };
+  chat.addEventListener('dragover', (e) => { e.preventDefault(); chat.classList.add('drag'); });
+  chat.addEventListener('dragleave', (e) => { if (!chat.contains(e.relatedTarget)) chat.classList.remove('drag'); });
+  chat.addEventListener('drop', (e) => { e.preventDefault(); chat.classList.remove('drag'); if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
+  input.addEventListener('paste', (e) => {
+    const files = Array.from(e.clipboardData.files || []);
+    if (files.length) { e.preventDefault(); addFiles(files); }
+  });
+
   // ---------- отправка ----------
+  function payload() {
+    let budget = MAX_PAYLOAD;
+    const out = [];
+    const msgs = history.filter((m) => !m.error);
+    for (let i = msgs.length - 1; i >= 0; i--) {
+      const m = msgs[i];
+      const item = { role: m.role, text: m.text || '' };
+      const full = m.id && fileData.get(m.id);
+      if (full) {
+        item.files = [];
+        for (const f of full) {
+          const size = (f.data || f.text || '').length;
+          if (size <= budget) { budget -= size; item.files.push(f.data ? { name: f.name, mime: f.mime, data: f.data } : { name: f.name, text: f.text }); }
+          else item.text += `\n[файл «${f.name}» не отправлен повторно]`;
+        }
+      } else if (m.files && m.files.length) {
+        item.text += '\n[ранее прикреплённые файлы: ' + m.files.map((f) => f.name).join(', ') + ']';
+      }
+      out.unshift(item);
+    }
+    return out;
+  }
+
   async function ask(text) {
     text = (text || '').trim();
-    if (!text || busy) return;
+    if ((!text && !pending.length) || busy) return;
     if (chat.hidden) openChat();
     busy = true; send.disabled = true;
-    history.push({ role: 'user', text }); save(); render();
+
+    const msg = { role: 'user', text, id: Date.now() + '-' + Math.random().toString(36).slice(2) };
+    if (pending.length) {
+      msg.files = pending.map(({ name, kind, thumb }) => ({ name, kind, thumb }));
+      fileData.set(msg.id, pending);
+      if (!text) msg.text = '';
+      pending = []; renderPending();
+    }
+    history.push(msg); save(); render();
     input.value = ''; autosize();
 
     const typing = document.createElement('div');
@@ -150,14 +342,15 @@
       const r = await fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: history.filter((m) => !m.error).map(({ role, text }) => ({ role, text })) }),
+        body: JSON.stringify({ messages: payload() }),
       });
       const data = await r.json().catch(() => ({}));
+      if (r.status === 413) throw new Error('Файлы слишком большие. Попробуйте отправить их по одному.');
       if (!r.ok || !data.text) throw new Error(data.error || 'Помощник сейчас не отвечает. Попробуйте ещё раз через минуту.');
       reply = { role: 'assistant', text: data.text };
     } catch (e) {
-      const msg = e instanceof TypeError ? 'Нет связи с помощником. Проверьте интернет и попробуйте ещё раз.' : e.message;
-      reply = { role: 'assistant', text: '😕 ' + msg, error: true };
+      const m = e instanceof TypeError ? 'Нет связи с помощником. Проверьте интернет и попробуйте ещё раз.' : e.message;
+      reply = { role: 'assistant', text: m, error: true };
     }
     history.push(reply);
     if (!reply.error) save();
@@ -172,29 +365,4 @@
   function autosize() { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 160) + 'px'; }
   input.addEventListener('input', autosize);
   document.querySelectorAll('[data-ask]').forEach((b) => b.addEventListener('click', () => ask(b.dataset.ask)));
-
-  // ---------- конфетти при первом открытии за день ----------
-  (function confetti() {
-    const key = 'alexey-confetti-' + new Date().toDateString();
-    try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch (_) {}
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const c = $('#confetti'), ctx = c.getContext('2d');
-    const W = (c.width = innerWidth), H = (c.height = innerHeight);
-    const colors = ['#e8b04b', '#e53935', '#4285f4', '#34a853', '#ffffff', '#9c27b0'];
-    const ps = Array.from({ length: 160 }, () => ({
-      x: Math.random() * W, y: -20 - Math.random() * H * 0.6, r: 4 + Math.random() * 6,
-      vx: -1.5 + Math.random() * 3, vy: 2 + Math.random() * 3, a: Math.random() * 6, va: -0.15 + Math.random() * 0.3,
-      c: colors[(Math.random() * colors.length) | 0],
-    }));
-    const start = performance.now();
-    (function frame(t) {
-      ctx.clearRect(0, 0, W, H);
-      ps.forEach((p) => {
-        p.x += p.vx; p.y += p.vy; p.a += p.va;
-        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c;
-        ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); ctx.restore();
-      });
-      if (t - start < 5500) requestAnimationFrame(frame); else ctx.clearRect(0, 0, W, H);
-    })(start);
-  })();
 })();

@@ -3,74 +3,72 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Алексей, с днём рождения! — шпаргалка и помощник</title>
-<meta name="description" content="Личный сайт-подарок для Алексея: инструкции и умный помощник.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎂</text></svg>">
+<title>Шпаргалка Алексея</title>
+<meta name="description" content="Полезные ссылки, инструкции и помощник.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23243b53'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='Arial'>А</text></svg>">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<canvas id="confetti" aria-hidden="true"></canvas>
-
-<header class="hero">
-  <div class="wrap">
-    <p class="hero-kicker">🎁 Подарок от сына</p>
-    <h1>Алексей, с днём рождения!</h1>
-    <p class="hero-age"><span>51</span> год — отличный возраст, чтобы всё в компьютере было просто и понятно.</p>
-    <p class="hero-text">Здесь собраны пошаговые инструкции с картинками и ссылками на нужные сайты. А если что-то непонятно — справа внизу всегда есть <b>помощник</b>: спросите его о чём угодно, он подскажет или напишет за вас письмо или текст.</p>
-    <div class="hero-actions">
-      <a class="btn btn-light" href="#guides">Открыть инструкции ↓</a>
-      <button class="btn btn-gold" type="button" data-open-chat>💬 Спросить помощника</button>
-    </div>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#">Шпаргалка Алексея</a>
+    <nav class="top-nav" aria-label="Разделы">
+      <a href="#docs">Документы</a><a href="#video">Видео</a><a href="#music">Музыка</a><a href="#movies">Фильмы</a><a href="#whatsapp">WhatsApp</a><a href="#keys">Клавиши</a>
+    </nav>
   </div>
 </header>
 
+<section class="intro wrap">
+  <h1>Полезные ссылки и инструкции</h1>
+  <p>Нужные сайты в один клик и пошаговые подсказки. Если что-то непонятно — спросите помощника, кнопка в правом нижнем углу.</p>
+</section>
+
 <nav class="quick wrap" aria-label="Быстрые ссылки">
-  <h2>Быстрые ссылки</h2>
   <div class="quick-grid">
     <a class="qcard" href="https://docs.google.com/document/create" target="_blank" rel="noopener">
-      <span class="qicon" style="background:#e8f0fe">📄</span>
-      <b>Новый документ</b><small>Google Документы</small>
-    </a>
-    <a class="qcard" href="https://ru.savefrom.net/247hU/" target="_blank" rel="noopener">
-      <span class="qicon" style="background:#e6f4ea">⬇️</span>
-      <b>Скачать видео</b><small>SaveFrom</small>
-    </a>
-    <a class="qcard" href="https://web.whatsapp.com/" target="_blank" rel="noopener">
-      <span class="qicon" style="background:#dcf8c6">💬</span>
-      <b>WhatsApp</b><small>на компьютере</small>
-    </a>
-    <a class="qcard" href="https://www.youtube.com/" target="_blank" rel="noopener">
-      <span class="qicon" style="background:#fde7e7">▶️</span>
-      <b>YouTube</b><small>видео</small>
-    </a>
-    <a class="qcard" href="https://mail.google.com/mail/?view=cm" target="_blank" rel="noopener">
-      <span class="qicon" style="background:#fef3e2">✉️</span>
-      <b>Написать письмо</b><small>Gmail</small>
-    </a>
-    <a class="qcard" href="https://translate.google.com/?sl=auto&tl=ru" target="_blank" rel="noopener">
-      <span class="qicon" style="background:#eef0ff">🌐</span>
-      <b>Переводчик</b><small>Google</small>
+      <span class="qicon c-blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span>
+      <span><b>Новый документ</b><small>Google Документы</small></span>
     </a>
     <a class="qcard" href="https://docs.google.com/document/" target="_blank" rel="noopener">
-      <span class="qicon" style="background:#e8f0fe">🗂️</span>
-      <b>Мои документы</b><small>все сохранённые</small>
+      <span class="qicon c-blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
+      <span><b>Мои документы</b><small>все сохранённые</small></span>
     </a>
-    <a class="qcard" href="https://www.google.com/" target="_blank" rel="noopener">
-      <span class="qicon" style="background:#f1f3f4">🔍</span>
-      <b>Поиск</b><small>Google</small>
+    <a class="qcard" href="https://ru.savefrom.net/247hU/" target="_blank" rel="noopener">
+      <span class="qicon c-green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span>
+      <span><b>Скачать видео</b><small>SaveFrom</small></span>
+    </a>
+    <a class="qcard" href="https://www.youtube.com/" target="_blank" rel="noopener">
+      <span class="qicon c-red"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg></span>
+      <span><b>YouTube</b><small>видео</small></span>
+    </a>
+    <a class="qcard" href="https://sefon.pro/" target="_blank" rel="noopener">
+      <span class="qicon c-violet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span>
+      <span><b>Музыка</b><small>Sefon</small></span>
+    </a>
+    <a class="qcard" href="https://ru.malosolka.su" target="_blank" rel="noopener">
+      <span class="qicon c-amber"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></span>
+      <span><b>Фильмы</b><small>Malosolka</small></span>
+    </a>
+    <a class="qcard" href="https://web.whatsapp.com/" target="_blank" rel="noopener">
+      <span class="qicon c-wa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.1A8 8 0 1 1 20 12z"/></svg></span>
+      <span><b>WhatsApp</b><small>на компьютере</small></span>
+    </a>
+    <a class="qcard" href="https://translate.google.com/?sl=auto&tl=ru" target="_blank" rel="noopener">
+      <span class="qicon c-violet"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 2.5 15.3 0 18M12 3c-2.5 2.7-2.5 15.3 0 18"/></svg></span>
+      <span><b>Переводчик</b><small>Google</small></span>
     </a>
   </div>
 </nav>
 
 <main id="guides" class="wrap">
-  <h2>Инструкции</h2>
-  <p class="lead">Нажмите на нужную тему — откроются шаги. Красной рамкой на картинках показано, <b>куда нажимать</b>.</p>
+  <h2 class="sec-title">Инструкции</h2>
+  <p class="lead">Нажмите на тему, чтобы открыть шаги. Красная рамка на картинках показывает, куда нажимать.</p>
 
   <!-- ===================== GOOGLE DOCS ===================== -->
   <details class="guide" id="docs">
     <summary>
-      <span class="gicon" style="background:#4285f4">📄</span>
+      <span class="gicon c-blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span>
       <span><b>Google Документы</b><small>создать новый файл (как Word), напечатать текст, распечатать</small></span>
     </summary>
     <div class="guide-body">
@@ -100,7 +98,7 @@
           <div class="step-text">
             <h3>Нажмите «Пустой документ»</h3>
             <p>Это большой квадрат с цветным <b>плюсом</b> слева вверху. Откроется чистый лист.</p>
-            <p class="tip">💡 Самый быстрый способ — кнопка «Новый документ» в быстрых ссылках вверху этого сайта: она сразу открывает чистый лист.</p>
+            <p class="tip"><b>Совет.</b> Самый быстрый способ — кнопка «Новый документ» в быстрых ссылках вверху этого сайта: она сразу открывает чистый лист.</p>
           </div>
           <figure class="shot">
             <div class="bar"><i></i><i></i><i></i><span class="url">docs.google.com/document/d/…/edit</span></div>
@@ -117,7 +115,7 @@
             <h3>Напечатайте текст и дайте имя документу</h3>
             <p>Просто начинайте печатать. Чтобы назвать документ — нажмите на надпись <b>«Новый документ»</b> слева вверху, напишите название и нажмите <kbd>Enter</kbd>.</p>
             <p>Кнопки <b>B</b> — жирный, <i>I</i> — курсив, рядом размер шрифта. Ошиблись — нажмите <kbd>Ctrl</kbd> + <kbd>Z</kbd>, это отменит последнее действие.</p>
-            <p class="tip">💡 Не знаете, что написать? Попросите помощника: «Напиши заявление на отпуск» — потом нажмите «Копировать» и вставьте в документ через <kbd>Ctrl</kbd> + <kbd>V</kbd>.</p>
+            <p class="tip"><b>Совет.</b> Не знаете, что написать? Попросите помощника: «Напиши заявление на отпуск» — потом нажмите «Копировать» и вставьте в документ через <kbd>Ctrl</kbd> + <kbd>V</kbd>.</p>
           </div>
         </li>
         <li>
@@ -152,11 +150,11 @@
   <!-- ===================== YOUTUBE ===================== -->
   <details class="guide" id="video">
     <summary>
-      <span class="gicon" style="background:#e53935">⬇️</span>
+      <span class="gicon c-red"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span>
       <span><b>Скачать видео с YouTube</b><small>через сайт SaveFrom — по ссылке на видео</small></span>
     </summary>
     <div class="guide-body">
-      <p class="note warn">⚠️ На сайтах для скачивания много рекламы. <b>Никогда не устанавливайте</b> программы и расширения, которые они предлагают, и не разрешайте «уведомления». Если открылась лишняя вкладка с рекламой — просто закройте её крестиком.</p>
+      <p class="note warn"><b>Важно.</b> На сайтах для скачивания много рекламы. <b>Никогда не устанавливайте</b> программы и расширения, которые они предлагают, и не разрешайте «уведомления». Если открылась лишняя вкладка с рекламой — просто закройте её крестиком.</p>
 
       <ol class="steps">
         <li>
@@ -224,10 +222,163 @@
     </div>
   </details>
 
+  <!-- ===================== MUSIC ===================== -->
+  <details class="guide" id="music">
+    <summary>
+      <span class="gicon c-violet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span>
+      <span><b>Скачать музыку</b><small>через сайт Sefon — найти песню и сохранить в MP3</small></span>
+    </summary>
+    <div class="guide-body">
+      <p class="note warn"><b>Важно.</b> На сайте есть реклама. Нажимайте только кнопки, описанные ниже. Ничего не устанавливайте и не разрешайте «уведомления». Лишние вкладки просто закрывайте.</p>
+      <ol class="steps">
+        <li>
+          <div class="step-text">
+            <h3>Откройте Sefon и найдите песню</h3>
+            <p>Вверху страницы есть строка поиска. Напишите туда исполнителя или название песни, например <b>«Любэ Конь»</b>, и нажмите <kbd>Enter</kbd>.</p>
+            <a class="btn btn-blue" href="https://sefon.pro/" target="_blank" rel="noopener">Открыть Sefon ↗</a>
+          </div>
+          <figure class="shot">
+            <div class="bar"><i></i><i></i><i></i><span class="url">sefon.pro</span></div>
+            <div class="scr scr-sf">
+              <div class="m-sf-logo" style="color:#6741d9">Sefon</div>
+              <div class="m-sf-form"><span class="m-sf-input target" style="border-color:#6741d9">Любэ Конь</span><span class="m-sf-go" style="background:#6741d9">Найти</span></div>
+            </div>
+          </figure>
+        </li>
+        <li>
+          <div class="step-text">
+            <h3>Выберите песню из списка</h3>
+            <p>Появится список. Рядом с каждой песней кнопка ▶ — нажмите её, чтобы послушать и убедиться, что это то, что нужно. Затем нажмите на <b>название песни</b>, откроется её страница.</p>
+          </div>
+          <figure class="shot">
+            <div class="bar"><i></i><i></i><i></i><span class="url">sefon.pro/search/…</span></div>
+            <div class="scr">
+              <div class="m-track"><span class="m-play">▶</span><b class="target">Любэ — Конь</b><small>4:12</small></div>
+              <div class="m-track"><span class="m-play">▶</span><b>Любэ — Конь (Live)</b><small>4:40</small></div>
+              <div class="m-track"><span class="m-play">▶</span><b>Любэ — Комбат</b><small>4:58</small></div>
+            </div>
+          </figure>
+        </li>
+        <li>
+          <div class="step-text">
+            <h3>Нажмите «Скачать»</h3>
+            <p>На странице песни нажмите кнопку <b>«Скачать»</b> (иногда «Скачать MP3»). Песня сохранится в папку <b>«Загрузки»</b> — открыть её можно сочетанием <kbd>Ctrl</kbd> + <kbd>J</kbd>.</p>
+            <p>Если вместо скачивания песня начала играть в новой вкладке — нажмите на ней правой кнопкой мыши и выберите <b>«Сохранить как…»</b>.</p>
+            <p class="tip"><b>Совет.</b> Песню из «Загрузок» можно отправить себе в WhatsApp или перекинуть на флешку для машины.</p>
+          </div>
+          <figure class="shot">
+            <div class="bar"><i></i><i></i><i></i><span class="url">sefon.pro/mp3/…</span></div>
+            <div class="scr">
+              <b style="font-size:16px">Любэ — Конь</b>
+              <div style="color:#777;margin:4px 0 12px">MP3 · 320 kbps · 9.6 МБ · 4:12</div>
+              <span class="m-dl target" style="background:#6741d9;display:inline-block">Скачать</span>
+            </div>
+          </figure>
+        </li>
+      </ol>
+    </div>
+  </details>
+
+  <!-- ===================== MOVIES ===================== -->
+  <details class="guide" id="movies">
+    <summary>
+      <span class="gicon c-amber"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></span>
+      <span><b>Скачать фильм</b><small>через Malosolka — как выбрать версию по качеству, переводу и размеру</small></span>
+    </summary>
+    <div class="guide-body">
+      <p class="note">У одного фильма на сайте обычно много версий (раздач): они отличаются <b>качеством картинки</b>, <b>переводом</b> и <b>размером файла</b>. Ниже — как выбрать подходящую и скачать.</p>
+      <ol class="steps">
+        <li>
+          <div class="step-text">
+            <h3>Один раз установите программу для скачивания</h3>
+            <p>Фильмы скачиваются через торрент-файл — это маленький файл-«ярлык», который открывает специальная программа. Удобная, бесплатная и без рекламы — <b>qBittorrent</b>.</p>
+            <p>На её сайте нажмите ссылку для Windows (<b>«Download qBittorrent … x64 setup»</b>), запустите скачанный файл и нажимайте «Далее» до конца.</p>
+            <a class="btn btn-blue" href="https://www.qbittorrent.org/download" target="_blank" rel="noopener">Скачать qBittorrent ↗</a>
+            <p class="tip" style="margin-top:12px"><b>Совет.</b> Устанавливайте программу только с этого официального сайта, а не с сайтов с фильмами.</p>
+          </div>
+        </li>
+        <li>
+          <div class="step-text">
+            <h3>Найдите фильм</h3>
+            <p>Откройте сайт и напишите название фильма в поиске. Откройте страницу фильма — там будет список версий.</p>
+            <a class="btn btn-green" href="https://ru.malosolka.su" target="_blank" rel="noopener">Открыть Malosolka ↗</a>
+          </div>
+          <figure class="shot">
+            <div class="bar"><i></i><i></i><i></i><span class="url">ru.malosolka.su/…</span></div>
+            <div class="scr">
+              <div class="m-rel head"><span>Версия</span><span>Перевод</span><span>Размер</span><span>Сиды</span></div>
+              <div class="m-rel"><span>4K UHD BDRemux</span><span>Дубляж</span><span>58 ГБ</span><span>12</span></div>
+              <div class="m-rel target"><span>1080p WEB-DL</span><span>Дубляж</span><span>8,1 ГБ</span><span>340</span></div>
+              <div class="m-rel"><span>720p BDRip</span><span>Многоголос.</span><span>3,4 ГБ</span><span>95</span></div>
+              <div class="m-rel bad"><span>CAMRip</span><span>Одноголос.</span><span>1,4 ГБ</span><span>210</span></div>
+            </div>
+          </figure>
+        </li>
+        <li>
+          <div class="step-text">
+            <h3>Выберите качество</h3>
+            <p>Цифра — это чёткость картинки. Чем больше, тем лучше и тем больше файл.</p>
+            <table class="tbl">
+              <tr><td><b>1080p</b> (Full HD)</td><td><span class="ok">Лучший выбор</span> для телевизора и компьютера</td></tr>
+              <tr><td><b>720p</b> (HD)</td><td>Хорошо для ноутбука, файл меньше</td></tr>
+              <tr><td><b>2160p</b> (4K, UHD)</td><td>Только для 4K-телевизора, очень большой файл</td></tr>
+              <tr><td><b>SD, 480p</b></td><td>Низкое качество, только если интернет очень медленный</td></tr>
+            </table>
+            <p>Буквы — источник видео:</p>
+            <table class="tbl">
+              <tr><td><b>BDRemux, BDRip</b></td><td>С диска Blu-ray — лучшее качество</td></tr>
+              <tr><td><b>WEB-DL, WEBRip</b></td><td>С онлайн-кинотеатра — отличное качество</td></tr>
+              <tr><td><b>HDRip, DVDRip</b></td><td>Среднее качество, небольшой файл</td></tr>
+              <tr><td><b>CAMRip, TS, TC</b></td><td><span class="no">Не брать</span> — снято камерой в кинотеатре, плохо видно и слышно</td></tr>
+            </table>
+          </div>
+        </li>
+        <li>
+          <div class="step-text">
+            <h3>Выберите перевод</h3>
+            <table class="tbl">
+              <tr><td><b>Дубляж</b>, «Дублированный»</td><td><span class="ok">Самый удобный</span> — как в кинотеатре, актёры говорят по-русски</td></tr>
+              <tr><td><b>Многоголосый</b> (MVO), <b>профессиональный</b></td><td>Хорошо — несколько актёров озвучки поверх оригинала</td></tr>
+              <tr><td><b>Одноголосый</b>, <b>авторский</b></td><td>Один голос на всех героев. Есть любимые авторы (Гоблин, Володарский), но непривычно</td></tr>
+              <tr><td><b>Любительский</b>, <b>оригинал</b>, <b>субтитры</b></td><td>Только если ничего другого нет или нужен язык оригинала</td></tr>
+            </table>
+            <p>Обычно в описании версии написано, какие переводы внутри. Если их несколько — нужный можно выбрать в проигрывателе при просмотре.</p>
+          </div>
+        </li>
+        <li>
+          <div class="step-text">
+            <h3>Посмотрите на размер и сиды — от них зависит скорость</h3>
+            <ul class="plain">
+              <li><b>Размер (ГБ)</b> — чем меньше, тем быстрее скачается. Для фильма в 1080p нормально <b>4–15 ГБ</b>, в 720p — <b>2–5 ГБ</b>. Больше 30 ГБ — только для 4K.</li>
+              <li><b>Сиды</b> (обычно зелёная цифра) — сколько людей сейчас раздают этот фильм. <b>Чем больше сидов, тем быстрее.</b> Если сидов 0–2, может не скачаться совсем — выберите другую версию.</li>
+              <li><b>Личи</b> (красная цифра) — сколько людей качают сейчас. На скорость почти не влияют.</li>
+            </ul>
+            <p class="tip"><b>Как выбрать быстро:</b> 1080p, дубляж, WEB-DL или BDRip, размер 4–15 ГБ и побольше сидов. Если такой нет — 720p с дубляжом.</p>
+          </div>
+        </li>
+        <li>
+          <div class="step-text">
+            <h3>Скачайте и откройте</h3>
+            <p>На странице версии нажмите <b>«Скачать торрент»</b> (или значок с магнитом). Откроется qBittorrent — нажмите <b>«OK»</b>. Внизу будет видна полоска загрузки и сколько осталось времени.</p>
+            <p>Когда загрузка дойдёт до 100%, нажмите на фильм в qBittorrent правой кнопкой → <b>«Открыть папку назначения»</b>. Файл фильма откроется двойным щелчком.</p>
+            <p class="tip"><b>Совет.</b> Если фильм не открывается или нет звука — установите бесплатный проигрыватель <a href="https://www.videolan.org/vlc/" target="_blank" rel="noopener">VLC</a>, он открывает всё. Перевод в нём переключается через меню «Аудио» → «Аудиодорожка».</p>
+          </div>
+          <figure class="shot">
+            <div class="bar"><i></i><i></i><i></i><span class="url">qBittorrent</span></div>
+            <div class="scr">
+              <div class="m-rel head"><span>Имя</span><span>Размер</span><span>Готово</span><span>Осталось</span></div>
+              <div class="m-rel"><span>Фильм.1080p.WEB-DL</span><span>8,1 ГБ</span><span><span class="m-prog"><i style="width:64%"></i></span></span><span>6 мин</span></div>
+            </div>
+          </figure>
+        </li>
+      </ol>
+    </div>
+  </details>
+
   <!-- ===================== WHATSAPP ===================== -->
   <details class="guide" id="whatsapp">
     <summary>
-      <span class="gicon" style="background:#25d366">💬</span>
+      <span class="gicon c-wa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.1A8 8 0 1 1 20 12z"/></svg></span>
       <span><b>WhatsApp на компьютере</b><small>WhatsApp Web: открыть, отсканировать QR-код телефоном</small></span>
     </summary>
     <div class="guide-body">
@@ -302,8 +453,8 @@
             <div class="scr scr-wachat">
               <div class="m-wa-list"><div class="on">👩 Жена</div><div>👨 Сын</div><div>👥 Семья</div></div>
               <div class="m-wa-chat">
-                <div class="m-msg in">С днём рождения! 🎂</div>
-                <div class="m-msg out">Спасибо! ❤️</div>
+                <div class="m-msg in">Привет! Как дела?</div>
+                <div class="m-msg out">Всё хорошо, спасибо!</div>
                 <div class="m-wa-input"><span class="target">+</span><i>Введите сообщение</i></div>
               </div>
             </div>
@@ -316,7 +467,7 @@
   <!-- ===================== GMAIL ===================== -->
   <details class="guide" id="gmail">
     <summary>
-      <span class="gicon" style="background:#f4a31b">✉️</span>
+      <span class="gicon c-amber"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
       <span><b>Отправить письмо в Gmail</b><small>написать, прикрепить файл, отправить</small></span>
     </summary>
     <div class="guide-body">
@@ -334,7 +485,7 @@
             <p><b>«Кому»</b> — адрес почты получателя (например, ivanov@mail.ru). <b>«Тема»</b> — коротко, о чём письмо. Ниже — сам текст.</p>
             <p>Прикрепить файл — значок <b>скрепки 📎</b> внизу, выберите файл в папке и нажмите «Открыть».</p>
             <p>Готово — нажмите синюю кнопку <b>«Отправить»</b>.</p>
-            <p class="tip">💡 Помощник может составить письмо за вас: «Напиши вежливое письмо в управляющую компанию про протечку крыши».</p>
+            <p class="tip"><b>Совет.</b> Помощник может составить письмо за вас: «Напиши вежливое письмо в управляющую компанию про протечку крыши».</p>
           </div>
           <figure class="shot">
             <div class="bar"><i></i><i></i><i></i><span class="url">mail.google.com</span></div>
@@ -354,7 +505,7 @@
   <!-- ===================== KEYS ===================== -->
   <details class="guide" id="keys">
     <summary>
-      <span class="gicon" style="background:#5f6368">⌨️</span>
+      <span class="gicon c-gray"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></span>
       <span><b>Полезные клавиши</b><small>копировать, вставить, отменить, найти, снимок экрана</small></span>
     </summary>
     <div class="guide-body">
@@ -378,46 +529,42 @@
 
   <section class="ai-promo">
     <div>
-      <h2>🤖 Ваш личный помощник</h2>
-      <p>Он знает всё, что написано на этом сайте, и много чего ещё. Пишите ему как человеку — простыми словами. Он может:</p>
-      <ul class="plain">
-        <li>объяснить по шагам, как что-то сделать на компьютере или телефоне;</li>
-        <li>написать письмо, поздравление, заявление или любой текст для документа;</li>
-        <li>ответить на любой вопрос — от рецепта до совета по ремонту.</li>
-      </ul>
+      <h2>Помощник</h2>
+      <p>Отвечает на вопросы простыми словами: как что-то сделать на компьютере или телефоне, и не только. Может составить письмо, заявление или любой текст — его можно скопировать и вставить в документ.</p>
     </div>
     <div class="prompts">
       <button type="button" data-ask="Как распечатать документ из Google Документов?">Как распечатать документ?</button>
-      <button type="button" data-ask="Напиши вежливое письмо коллегам с благодарностью за поздравления с днём рождения.">Письмо с благодарностью</button>
-      <button type="button" data-ask="Как отправить фото с компьютера в WhatsApp?">Фото в WhatsApp</button>
-      <button type="button" data-ask="Помоги составить заявление на отпуск.">Заявление на отпуск</button>
+      <button type="button" data-ask="Как отправить фото с компьютера в WhatsApp?">Как отправить фото в WhatsApp?</button>
+      <button type="button" data-ask="Помоги составить заявление на отпуск.">Составить заявление на отпуск</button>
     </div>
   </section>
 </main>
-
-<footer class="foot wrap">
-  <p>Сделано с любовью для папы ❤️ С днём рождения!</p>
-</footer>
+<div class="foot"></div>
 
 <!-- ===================== ЧАТ ===================== -->
 <button id="chat-fab" type="button" aria-label="Открыть помощника" data-open-chat>
-  <span class="fab-icon">🤖</span><span class="fab-text">Помощник</span>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.1A8 8 0 1 1 20 12z"/></svg><span>Помощник</span>
 </button>
 
 <section id="chat" class="chat" aria-label="Помощник" hidden>
   <header class="chat-head">
-    <div class="chat-title"><span class="ava">🤖</span><div><b>Помощник</b><small>отвечает Алексею</small></div></div>
+    <div class="chat-title"><b>Помощник</b><small>Задайте любой вопрос</small></div>
     <div class="chat-btns">
-      <button type="button" id="chat-clear" title="Очистить историю" aria-label="Очистить историю">🗑</button>
-      <button type="button" id="chat-expand" title="Развернуть" aria-label="Развернуть">⤢</button>
-      <button type="button" id="chat-close" title="Закрыть" aria-label="Закрыть">✕</button>
+      <button type="button" id="chat-clear" title="Очистить историю" aria-label="Очистить историю"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+      <button type="button" id="chat-expand" title="Развернуть" aria-label="Развернуть"><svg class="i-expand" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg><svg class="i-shrink" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7"/></svg></button>
+      <button type="button" id="chat-close" title="Закрыть" aria-label="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
   </header>
   <div id="chat-log" class="chat-log" aria-live="polite"></div>
-  <form id="chat-form" class="chat-form">
-    <textarea id="chat-input" rows="1" placeholder="Напишите вопрос…" aria-label="Ваш вопрос"></textarea>
-    <button type="submit" id="chat-send" aria-label="Отправить">➤</button>
-  </form>
+  <div class="chat-bottom">
+    <div id="chat-pending" class="chat-pending"></div>
+    <form id="chat-form" class="chat-form">
+      <button type="button" id="chat-attach" title="Прикрепить фото или документ" aria-label="Прикрепить фото или документ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.4 3.4 0 0 1 4.8 4.8l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/></svg></button>
+      <input type="file" id="chat-file" multiple hidden accept="image/*,.pdf,.docx,.txt,.csv,.md,application/pdf,text/plain">
+      <textarea id="chat-input" rows="1" placeholder="Напишите вопрос…" aria-label="Ваш вопрос"></textarea>
+      <button type="submit" id="chat-send" aria-label="Отправить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </form>
+  </div>
 </section>
 
 <script src="config.js"></script>
