@@ -32,6 +32,15 @@
     }
   }
 
+  // ---------- метки помощника: [[фильм: …]], [[музыка: …]], [[видео: …]] ----------
+  const MARK = /\[\[\s*(фильм|музыка|видео)\s*:\s*([^\]\n]{1,120})\]\]/gi;
+  const stripMarks = (t) => t.replace(MARK, '').replace(/\[\[[^\]]*$/, '').replace(/\n{3,}/g, '\n\n').trim();
+  function marks(t) {
+    const out = []; let m; MARK.lastIndex = 0;
+    while ((m = MARK.exec(t))) out.push({ kind: m[1].toLowerCase(), q: m[2].trim() });
+    return out.slice(0, 3);
+  }
+
   // ---------- безопасный мини-markdown ----------
   function esc(s) {
     return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -45,7 +54,7 @@
       .replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>');
   }
   function md(text) {
-    const lines = esc(text).split('\n');
+    const lines = esc(stripMarks(text)).split('\n');
     let html = '', list = null, para = [];
     const flushP = () => { if (para.length) { html += '<p>' + para.map(inline).join('<br>') + '</p>'; para = []; } };
     const closeL = () => { if (list) { html += '</' + list + '>'; list = null; } };
@@ -69,7 +78,7 @@
     return html;
   }
   function plain(text) {
-    return text.replace(/^\s*([-*_])(\s*\1){2,}\s*$/gm, '').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/^\s*#{1,6}\s+/gm, '');
+    return stripMarks(text).replace(/^\s*([-*_])(\s*\1){2,}\s*$/gm, '').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/^\s*#{1,6}\s+/gm, '');
   }
 
   // ---------- чтение файлов ----------
@@ -212,6 +221,25 @@
     } else {
       div.className = 'msg bot' + (m.error ? ' err' : '');
       div.innerHTML = md(m.text);
+      const acts = m.error ? [] : marks(m.text);
+      if (acts.length && window.SITE_FIND) {
+        acts.forEach((a) => {
+          const list = window.SITE_FIND(a.kind, a.q);
+          if (!list.length) return;
+          const box = document.createElement('div'); box.className = 'msg-actions';
+          const cap = document.createElement('div'); cap.className = 'msg-actions-cap';
+          cap.textContent = (a.kind === 'фильм' ? 'Найти фильм «' : a.kind === 'музыка' ? 'Найти песню «' : 'Найти видео «') + a.q + '»:';
+          box.appendChild(cap);
+          list.forEach((src, i) => {
+            const b = document.createElement('button'); b.type = 'button';
+            b.className = i === 0 ? 'main' : '';
+            b.textContent = src.name + (src.inside ? '' : ' ↗');
+            b.onclick = () => { if (src.inside) closeChat(); src.run(); };
+            box.appendChild(b);
+          });
+          div.appendChild(box);
+        });
+      }
       if (!m.error) {
         const tools = document.createElement('div');
         tools.className = 'msg-tools';
@@ -486,6 +514,13 @@
       { name: 'Fast-torrent', url: () => 'http://fast-torrent.club/',
         tip: 'Fast-torrent откроется на главной странице — введите название фильма в поиск на самом сайте.' },
     ],
+  };
+  // для кнопок в ответах помощника
+  const go = (url, inside) => (inside && window.openInside ? window.openInside(url) : window.open(url, '_blank', 'noopener'));
+  window.SITE_FIND = (kind, t) => {
+    const key = kind === 'фильм' ? 'movie' : kind === 'музыка' ? 'music' : 'video';
+    const main = { name: key === 'movie' ? 'Malosolka' : key === 'music' ? 'Sefon' : 'YouTube', inside: key === 'movie', url: conf[key].url };
+    return [main, ...(alts[key] || [])].map((a) => ({ name: a.name, inside: !!a.inside, run: () => go(a.url(t), a.inside) }));
   };
   const altBox = document.getElementById('finder-alt');
   function renderAlts() {
