@@ -105,6 +105,7 @@ module.exports = async function handler(req, res) {
     res.setHeader('Vary', 'Origin');
     res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    res.setHeader('Access-Control-Expose-Headers', 'X-Models');
   }
   if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Только POST' });
@@ -151,13 +152,17 @@ module.exports = async function handler(req, res) {
   // Поиск в интернете включается переменной ENABLE_SEARCH=1 (нужен ключ с квотой на Google Search).
   let search = process.env.ENABLE_SEARCH === '1';
   let last;
+  const tried = [];
   for (const model of MODELS) {
+    const t0 = Date.now();
     try {
       last = await callGemini(model, key, contents, search);
       if (search && last.status === 429) { search = false; last = await callGemini(model, key, contents, false); }
     } catch (e) {
       last = { ok: false, status: 502, data: { error: { message: String(e) } } };
     }
+    tried.push(`${model.name}:${last.status}:${Date.now() - t0}ms`);
+    res.setHeader('X-Models', tried.join(', '));
     if (last.ok) {
       const parts = (last.data.candidates?.[0]?.content?.parts || [])
         .filter((p) => p.text && !p.thought);
