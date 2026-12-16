@@ -430,9 +430,16 @@
 
   const top = document.getElementById('top');
   const heroEl = document.getElementById('hero');
+  let heroH = heroEl ? heroEl.offsetHeight : 0;
+  addEventListener('resize', () => { heroH = heroEl ? heroEl.offsetHeight : 0; }, { passive: true });
+  let ticking = false;
   const onScroll = () => {
-    top.classList.toggle('scrolled', scrollY > 30);
-    top.classList.toggle('light', !!heroEl && scrollY > heroEl.offsetHeight - 72);
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      top.classList.toggle('scrolled', scrollY > 30);
+      top.classList.toggle('light', !!heroEl && scrollY > heroH - 72);
+    });
   };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
@@ -452,11 +459,18 @@
     document.querySelectorAll('.reveal').forEach((el) => el.classList.add('in'));
   }
 
+  // анимации на паузе, когда блок не виден
+  if ('IntersectionObserver' in window) {
+    const po = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('paused', !e.isIntersecting)));
+    document.querySelectorAll('.hero, .ai-promo').forEach((el) => po.observe(el));
+  }
+
   // сменяющиеся слова в заголовке
   const word = document.querySelector('.rot-word');
   const words = ['в пару кликов', 'без лишних вопросов', 'просто и понятно', 'с умным помощником'];
   let wi = 0;
   if (word && !reduce) setInterval(() => {
+    if (document.hidden || (heroEl && heroEl.classList.contains('paused'))) return;
     word.classList.add('out');
     setTimeout(() => {
       wi = (wi + 1) % words.length; word.textContent = words[wi];
@@ -469,14 +483,15 @@
   const hero = document.getElementById('hero');
   const cards = hero ? hero.querySelectorAll('[data-depth]') : [];
   if (hero && !reduce && matchMedia('(pointer: fine)').matches) {
-    let raf = 0, x = 0, y = 0;
+    let raf = 0, x = 0, y = 0, gx = 0, gy = 0;
+    const glow = hero.querySelector('.glow');
     hero.addEventListener('pointermove', (e) => {
       const r = hero.getBoundingClientRect();
       x = (e.clientX - r.left) / r.width - 0.5; y = (e.clientY - r.top) / r.height - 0.5;
-      hero.style.setProperty('--mx', e.clientX - r.left + 'px');
-      hero.style.setProperty('--my', e.clientY - r.top + 'px');
+      gx = e.clientX - r.left; gy = e.clientY - r.top;
       if (!raf) raf = requestAnimationFrame(() => {
         raf = 0;
+        if (glow) glow.style.transform = `translate3d(${gx}px, ${gy}px, 0)`;
         cards.forEach((c) => { const d = +c.dataset.depth; c.style.transform = `translate3d(${-x * d}px, ${-y * d}px, 0)`; });
       });
     });
