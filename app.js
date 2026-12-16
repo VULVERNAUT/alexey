@@ -440,10 +440,10 @@
   const conf = {
     video: { ph: 'Название видео или ссылка на YouTube', hint: 'Результаты откроются на YouTube. Ссылку на видео можно вставить сюда — оно откроется прямо на сайте, и его можно будет скачать.',
              url: (t) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(t) },
-    music: { ph: 'Исполнитель или песня, например: Любэ Конь', hint: 'Откроется поиск песни на Sefon — нажмите на название, затем «Скачать».',
-             url: (t) => 'https://www.google.com/search?q=' + encodeURIComponent('site:sefon.pro ' + t) },
-    movie: { ph: 'Название фильма, например: Брат 2', hint: 'Откроется поиск фильма на Malosolka. Как выбрать версию — в инструкции «Скачать фильм» ниже.',
-             url: (t) => 'https://www.google.com/search?q=' + encodeURIComponent('site:ru.malosolka.su ' + t) },
+    music: { ph: 'Исполнитель или песня, например: Любэ Конь', hint: 'Откроются результаты поиска на Sefon — нажмите на песню, затем «Скачать».',
+             url: (t) => 'https://sefon.pro/search/?q=' + encodeURIComponent(t) },
+    movie: { ph: 'Название фильма, например: Брат 2', hint: 'Откроются результаты поиска на Malosolka. Как выбрать версию — в инструкции «Скачать фильм» ниже.',
+             url: (t) => 'https://ru.malosolka.su/index.php?do=search&subaction=search&story=' + encodeURIComponent(t) },
   };
   function setWhere(w) {
     where = w;

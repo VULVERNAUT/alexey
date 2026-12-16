@@ -2,12 +2,15 @@
 // Ключ хранится ТОЛЬКО в переменной окружения GEMINI_API_KEY на Vercel
 // и никогда не попадает в браузер.
 
+// Сначала быстрые модели (отвечают за 1–3 секунды), затем запасные.
+// thinking: 'low' — меньше «раздумий», быстрее ответ.
 const MODELS = [
-  process.env.GEMINI_MODEL || 'gemini-flash-latest',
-  'gemini-3.5-flash-lite',
-  'gemini-flash-latest',
-  'gemini-3.1-flash-lite',
-  'gemini-flash-lite-latest',
+  ...(process.env.GEMINI_MODEL ? [{ name: process.env.GEMINI_MODEL }] : []),
+  { name: 'gemini-3.5-flash-lite', thinking: 'low' },
+  { name: 'gemini-3.1-flash-lite', thinking: 'low' },
+  { name: 'gemini-flash-lite-latest' },
+  { name: 'gemini-3.5-flash-lite', thinking: 'low' },
+  { name: 'gemini-flash-latest', timeout: 20000 },
 ];
 
 const MAX_MESSAGES = 30;
@@ -73,9 +76,9 @@ function allowedOrigin(origin) {
 }
 
 async function callGemini(model, key, contents, withSearch) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model.name}:generateContent`;
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 25000);
+  const timer = setTimeout(() => ctrl.abort(), model.timeout || 12000);
   const r = await fetch(url, {
     method: 'POST',
     signal: ctrl.signal,
@@ -83,7 +86,10 @@ async function callGemini(model, key, contents, withSearch) {
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: systemPrompt() }] },
       contents,
-      generationConfig: { temperature: 0.7, maxOutputTokens: 4096 },
+      generationConfig: {
+        temperature: 0.7, maxOutputTokens: 4096,
+        ...(model.thinking ? { thinkingConfig: { thinkingLevel: model.thinking } } : {}),
+      },
       ...(withSearch ? { tools: [{ google_search: {} }] } : {}),
     }),
   });
@@ -160,7 +166,7 @@ module.exports = async function handler(req, res) {
       last = { ok: false, status: 502, data: { error: { message: 'Пустой ответ модели' } } };
     }
     // На следующую модель переходим только при «временных» ошибках
-    if (![404, 429, 500, 502, 503, 504].includes(last.status)) break;
+    if (![400, 404, 429, 500, 502, 503, 504].includes(last.status)) break;
   }
   console.error('Gemini error', last && last.status, JSON.stringify(last && last.data).slice(0, 500));
   return res.status(502).json({ error: 'Помощник сейчас не может ответить. Попробуйте ещё раз через минуту.' });
