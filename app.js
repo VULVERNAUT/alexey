@@ -468,9 +468,9 @@
   const conf = {
     video: { ph: 'Название видео или ссылка на YouTube', hint: 'Результаты откроются на YouTube. Ссылку на видео можно вставить сюда — оно откроется прямо на сайте, и его можно будет скачать.',
              url: (t) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(t) },
-    music: { ph: 'Исполнитель или песня, например: Любэ Конь', hint: 'Откроются результаты поиска на Sefon — нажмите на песню, затем «Скачать».',
+    music: { ph: 'Исполнитель или песня, например: Любэ Конь', hint: 'Результаты Sefon откроются прямо здесь — нажмите на песню, затем «Скачать».',
              url: (t) => 'https://sefon.pro/search/?q=' + encodeURIComponent(t) },
-    movie: { ph: 'Название фильма, например: Брат 2', hint: 'Откроются результаты поиска на Malosolka. Как выбрать версию — в инструкции «Скачать фильм» ниже.',
+    movie: { ph: 'Название фильма, например: Брат 2', hint: 'Результаты Malosolka откроются прямо здесь. Как выбрать версию — в инструкции «Скачать фильм» ниже.',
              url: (t) => 'https://ru.malosolka.su/index.php?do=search&subaction=search&story=' + encodeURIComponent(t) },
   };
   function setWhere(w) {
@@ -498,7 +498,43 @@
     if (!t) { q.focus(); return; }
     const id = ytId(t);
     if (id) { setWhere('video'); showVideo(id); return; }
-    window.open(conf[where].url(t), '_blank', 'noopener');
+    if (where !== 'video' && window.openInside) window.openInside(conf[where].url(t));
+    else window.open(conf[where].url(t), '_blank', 'noopener');
   });
   q.addEventListener('input', () => { if (ytId(q.value)) hint.textContent = 'Это ссылка на видео — нажмите «Найти», и оно откроется прямо здесь.'; });
+})();
+
+// ---------- Встроенное окно: сайты открываются прямо на этой странице ----------
+(function () {
+  'use strict';
+  const box = document.getElementById('viewer');
+  if (!box) return;
+  const frame = document.getElementById('viewer-frame'), title = document.getElementById('viewer-title'),
+        host = document.getElementById('viewer-host'), ext = document.getElementById('viewer-ext'),
+        loading = document.getElementById('viewer-loading');
+  const names = { 'sefon.pro': 'Музыка — Sefon', 'ru.malosolka.su': 'Фильмы — Malosolka' };
+
+  function open(url) {
+    const h = new URL(url).hostname;
+    title.textContent = names[h] || h; host.textContent = h;
+    ext.href = url;
+    loading.hidden = false;
+    frame.src = url;
+    box.hidden = false; document.body.classList.add('viewer-open');
+  }
+  function close() {
+    box.hidden = true; document.body.classList.remove('viewer-open');
+    frame.src = 'about:blank';
+  }
+  frame.addEventListener('load', () => { loading.hidden = true; });
+  document.getElementById('viewer-close').onclick = close;
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !box.hidden) close(); });
+
+  // ссылки на эти сайты открываем внутри
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[data-inside]');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault(); open(a.href);
+  });
+  window.openInside = open;
 })();

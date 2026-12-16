@@ -91,11 +91,11 @@
       <span class="qicon g-red"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg></span>
       <span><b>YouTube</b><small>видео</small></span>
     </a>
-    <a class="qcard reveal" href="https://sefon.pro/" target="_blank" rel="noopener">
+    <a class="qcard reveal" href="https://sefon.pro/" target="_blank" rel="noopener" data-inside>
       <span class="qicon g-violet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span>
       <span><b>Музыка</b><small>Sefon</small></span>
     </a>
-    <a class="qcard reveal" href="https://ru.malosolka.su" target="_blank" rel="noopener">
+    <a class="qcard reveal" href="https://ru.malosolka.su" target="_blank" rel="noopener" data-inside>
       <span class="qicon g-amber"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></span>
       <span><b>Фильмы</b><small>Malosolka</small></span>
     </a>
@@ -284,7 +284,7 @@
           <div class="step-text">
             <h3>Откройте Sefon и найдите песню</h3>
             <p>Вверху страницы есть строка поиска. Напишите туда исполнителя или название песни, например <b>«Любэ Конь»</b>, и нажмите <kbd>Enter</kbd>.</p>
-            <a class="btn btn-blue" href="https://sefon.pro/" target="_blank" rel="noopener">Открыть Sefon ↗</a>
+            <a class="btn btn-blue" href="https://sefon.pro/" target="_blank" rel="noopener" data-inside>Открыть Sefon ↗</a>
           </div>
           <figure class="shot">
             <div class="bar"><i></i><i></i><i></i><span class="url">sefon.pro</span></div>
@@ -341,7 +341,7 @@
           <div class="step-text">
             <h3>Найдите фильм</h3>
             <p>Откройте сайт и напишите название фильма в поиске. Откройте страницу фильма — там будет список версий.</p>
-            <a class="btn btn-green" href="https://ru.malosolka.su" target="_blank" rel="noopener">Открыть Malosolka ↗</a>
+            <a class="btn btn-green" href="https://ru.malosolka.su" target="_blank" rel="noopener" data-inside>Открыть Malosolka ↗</a>
           </div>
           <figure class="shot">
             <div class="bar"><i></i><i></i><i></i><span class="url">ru.malosolka.su/…</span></div>
@@ -399,7 +399,7 @@
         <li>
           <div class="step-text">
             <h3>Скачайте и откройте</h3>
-            <p>На странице версии нажмите <b>«Скачать торрент»</b> (или значок с магнитом). Откроется qBittorrent — нажмите <b>«OK»</b>. Внизу будет видна полоска загрузки и сколько осталось времени.</p>
+            <p>На странице фильма нажмите кнопку <b>«.torrent»</b> рядом с нужной версией. Откроется qBittorrent — нажмите <b>«OK»</b>. Внизу будет видна полоска загрузки и сколько осталось времени.</p>
             <p>Когда загрузка дойдёт до 100%, нажмите на фильм в qBittorrent правой кнопкой → <b>«Открыть папку назначения»</b>. Файл фильма откроется двойным щелчком.</p>
             <p class="tip"><b>Совет.</b> Если фильм не открывается или нет звука — установите бесплатный проигрыватель <a href="https://www.videolan.org/vlc/" target="_blank" rel="noopener">VLC</a>, он открывает всё. Перевод в нём переключается через меню «Аудио» → «Аудиодорожка».</p>
           </div>
@@ -580,6 +580,19 @@
   </section>
 </main>
 <div class="foot"></div>
+
+<!-- ===================== ВСТРОЕННОЕ ОКНО ===================== -->
+<section id="viewer" class="viewer" hidden aria-label="Сайт внутри страницы">
+  <header class="viewer-head">
+    <button type="button" class="viewer-back" id="viewer-close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Вернуться</button>
+    <div class="viewer-title"><b id="viewer-title">Сайт</b><small id="viewer-host"></small></div>
+    <a class="viewer-ext" id="viewer-ext" href="#" target="_blank" rel="noopener" title="Если страница не открылась">Открыть в новой вкладке <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg></a>
+  </header>
+  <div class="viewer-body">
+    <div class="viewer-loading" id="viewer-loading"><span></span>Загружаем…</div>
+    <iframe id="viewer-frame" title="Сайт" sandbox="allow-scripts allow-same-origin allow-forms allow-downloads" referrerpolicy="no-referrer-when-downgrade"></iframe>
+  </div>
+</section>
 
 <!-- ===================== ЧАТ ===================== -->
 <button id="chat-fab" type="button" aria-label="Открыть помощника" data-open-chat>

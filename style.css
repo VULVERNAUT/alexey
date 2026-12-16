@@ -406,3 +406,27 @@ body.chat-open #chat-fab { opacity: 0; pointer-events: none; transform: scale(.8
 .player-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 .btn-ghost { background: #f0f1f8; color: var(--ink); }
 @media (max-width: 560px) { .finder { padding: 16px; } .finder-go { padding: 0 18px; height: 48px; } .finder-row input { font-size: 1rem; } }
+
+/* ---------- Встроенное окно ---------- */
+.viewer { position: fixed; inset: 0; z-index: 65; background: rgba(8, 11, 26, .55); backdrop-filter: blur(6px); display: flex; flex-direction: column; padding: 16px; animation: open .3s ease-out; }
+.viewer[hidden] { display: none; }
+.viewer-head { display: flex; align-items: center; gap: 14px; background: #fff; border-radius: 18px 18px 0 0; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.viewer-back { display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 18px 0 12px; border: 0; border-radius: 12px; background: var(--grad); color: #fff; font: 800 1rem var(--font); cursor: pointer; box-shadow: 0 8px 18px -6px rgba(124,77,255,.6); }
+.viewer-back svg { width: 20px; height: 20px; }
+.viewer-title { min-width: 0; }
+.viewer-title b { display: block; font-size: 1.05rem; }
+.viewer-title small { color: var(--muted); font-size: .85rem; }
+.viewer-ext { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: .9rem; font-weight: 600; text-decoration: none; padding: 8px 12px; border-radius: 10px; white-space: nowrap; }
+.viewer-ext:hover { background: #f0f1f8; color: var(--ink); }
+.viewer-ext svg { width: 16px; height: 16px; }
+.viewer-body { position: relative; flex: 1; background: #fff; border-radius: 0 0 18px 18px; overflow: hidden; }
+.viewer-body iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
+.viewer-loading { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; color: var(--muted); font-weight: 600; }
+.viewer-loading span { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #e4e3ff; border-top-color: var(--accent); animation: spin 0.9s linear infinite; }
+body.viewer-open { overflow: hidden; }
+@media (max-width: 560px) {
+  .viewer { padding: 0; }
+  .viewer-head { border-radius: 0; }
+  .viewer-body { border-radius: 0; }
+  .viewer-ext { font-size: 0; padding: 10px; } .viewer-ext svg { width: 20px; height: 20px; }
+}
