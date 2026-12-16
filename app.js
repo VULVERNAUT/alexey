@@ -473,8 +473,37 @@
     movie: { ph: 'Название фильма, например: Брат 2', hint: 'Результаты Malosolka откроются прямо здесь. Как выбрать версию — в инструкции «Скачать фильм» ниже.',
              url: (t) => 'https://ru.malosolka.su/index.php?do=search&subaction=search&story=' + encodeURIComponent(t) },
   };
+  // запасные сайты — если на основном не нашлось
+  const alts = {
+    music: [
+      { name: 'YouTube → MP3', url: (t) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(t),
+        tip: 'Найдите песню на YouTube, скопируйте ссылку и вставьте её во вкладку «Видео» — под видео нажмите «Скачать» и на SaveFrom выберите вариант «Аудио» или MP3.' },
+    ],
+    movie: [
+      { name: 'YouTube (фильм целиком)', url: (t) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(t + ' фильм целиком'),
+        tip: 'Многие старые и советские фильмы выложены на YouTube целиком. Скопируйте ссылку и вставьте во вкладку «Видео» — там же можно скачать.' },
+    ],
+  };
+  const altBox = document.getElementById('finder-alt');
+  function renderAlts() {
+    altBox.querySelectorAll('button').forEach((b) => b.remove());
+    const list = alts[where] || [];
+    altBox.hidden = !list.length;
+    list.forEach((a) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = a.name;
+      b.onclick = () => {
+        const t = q.value.trim();
+        if (!t) { q.focus(); return; }
+        if (a.tip) hint.textContent = a.tip;
+        window.open(a.url(t), '_blank', 'noopener');
+      };
+      altBox.appendChild(b);
+    });
+  }
   function setWhere(w) {
     where = w;
+    renderAlts();
     tabs.forEach((b) => { const on = b.dataset.where === w; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
     q.placeholder = conf[w].ph; hint.textContent = conf[w].hint;
   }

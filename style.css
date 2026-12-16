@@ -430,3 +430,9 @@ body.viewer-open { overflow: hidden; }
   .viewer-body { border-radius: 0; }
   .viewer-ext { font-size: 0; padding: 10px; } .viewer-ext svg { width: 20px; height: 20px; }
 }
+.finder-alt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 4px 0; }
+.finder-alt[hidden] { display: none; }
+.finder-alt span { color: var(--muted); font-size: .92rem; font-weight: 600; margin-right: 2px; }
+.finder-alt button { border: 1px dashed #c9c6ff; background: #faf9ff; color: var(--accent); font: 700 .9rem var(--font); padding: 7px 14px; border-radius: 10px; cursor: pointer; transition: background .2s, border-color .2s; }
+.finder-alt button:hover { background: #f0eeff; border-style: solid; }
+.finder-alt button::after { content: " ↗"; opacity: .6; }
