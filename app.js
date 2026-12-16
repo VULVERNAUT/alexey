@@ -444,8 +444,6 @@
              url: (t) => 'https://www.google.com/search?q=' + encodeURIComponent('site:sefon.pro ' + t) },
     movie: { ph: 'Название фильма, например: Брат 2', hint: 'Откроется поиск фильма на Malosolka. Как выбрать версию — в инструкции «Скачать фильм» ниже.',
              url: (t) => 'https://www.google.com/search?q=' + encodeURIComponent('site:ru.malosolka.su ' + t) },
-    web:   { ph: 'Любой вопрос или запрос', hint: 'Обычный поиск Google. А если нужен ответ своими словами — спросите помощника.',
-             url: (t) => 'https://www.google.com/search?q=' + encodeURIComponent(t) },
   };
   function setWhere(w) {
     where = w;
