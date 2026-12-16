@@ -427,3 +427,52 @@
     hero.addEventListener('pointerleave', () => cards.forEach((c) => (c.style.transform = '')));
   }
 })();
+
+// ---------- Поиск прямо с сайта ----------
+(function () {
+  'use strict';
+  const form = document.getElementById('finder');
+  if (!form) return;
+  const q = document.getElementById('finder-q'), hint = document.getElementById('finder-hint');
+  const player = document.getElementById('player'), frame = document.getElementById('player-frame'), dl = document.getElementById('player-dl');
+  const tabs = form.querySelectorAll('[data-where]');
+  let where = 'video';
+  const conf = {
+    video: { ph: 'Название видео или ссылка на YouTube', hint: 'Результаты откроются на YouTube. Ссылку на видео можно вставить сюда — оно откроется прямо на сайте, и его можно будет скачать.',
+             url: (t) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(t) },
+    music: { ph: 'Исполнитель или песня, например: Любэ Конь', hint: 'Откроется поиск песни на Sefon — нажмите на название, затем «Скачать».',
+             url: (t) => 'https://www.google.com/search?q=' + encodeURIComponent('site:sefon.pro ' + t) },
+    movie: { ph: 'Название фильма, например: Брат 2', hint: 'Откроется поиск фильма на Malosolka. Как выбрать версию — в инструкции «Скачать фильм» ниже.',
+             url: (t) => 'https://www.google.com/search?q=' + encodeURIComponent('site:ru.malosolka.su ' + t) },
+    web:   { ph: 'Любой вопрос или запрос', hint: 'Обычный поиск Google. А если нужен ответ своими словами — спросите помощника.',
+             url: (t) => 'https://www.google.com/search?q=' + encodeURIComponent(t) },
+  };
+  function setWhere(w) {
+    where = w;
+    tabs.forEach((b) => { const on = b.dataset.where === w; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+    q.placeholder = conf[w].ph; hint.textContent = conf[w].hint;
+  }
+  tabs.forEach((b) => b.addEventListener('click', () => { setWhere(b.dataset.where); q.focus(); }));
+
+  function ytId(text) {
+    const m = text.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/i);
+    return m && m[1];
+  }
+  function showVideo(id) {
+    frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0';
+    dl.href = 'https://www.ssyoutube.com/watch?v=' + id;
+    player.hidden = false;
+    player.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  document.getElementById('player-close').onclick = () => { player.hidden = true; frame.src = 'about:blank'; };
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const t = q.value.trim();
+    if (!t) { q.focus(); return; }
+    const id = ytId(t);
+    if (id) { setWhere('video'); showVideo(id); return; }
+    window.open(conf[where].url(t), '_blank', 'noopener');
+  });
+  q.addEventListener('input', () => { if (ytId(q.value)) hint.textContent = 'Это ссылка на видео — нажмите «Найти», и оно откроется прямо здесь.'; });
+})();

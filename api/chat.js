@@ -72,7 +72,7 @@ function allowedOrigin(origin) {
   return '';
 }
 
-async function callGemini(model, key, contents) {
+async function callGemini(model, key, contents, withSearch) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 25000);
@@ -84,6 +84,7 @@ async function callGemini(model, key, contents) {
       systemInstruction: { parts: [{ text: systemPrompt() }] },
       contents,
       generationConfig: { temperature: 0.7, maxOutputTokens: 4096 },
+      ...(withSearch ? { tools: [{ google_search: {} }] } : {}),
     }),
   });
   const data = await r.json().catch(() => ({}));
@@ -141,10 +142,13 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: 'Пустой вопрос' });
   }
 
+  // Поиск в интернете включается переменной ENABLE_SEARCH=1 (нужен ключ с квотой на Google Search).
+  let search = process.env.ENABLE_SEARCH === '1';
   let last;
   for (const model of MODELS) {
     try {
-      last = await callGemini(model, key, contents);
+      last = await callGemini(model, key, contents, search);
+      if (search && last.status === 429) { search = false; last = await callGemini(model, key, contents, false); }
     } catch (e) {
       last = { ok: false, status: 502, data: { error: { message: String(e) } } };
     }

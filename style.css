@@ -385,3 +385,24 @@ body.chat-open #chat-fab { opacity: 0; pointer-events: none; transform: scale(.8
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .js .reveal { opacity: 1; transform: none; }
 }
+
+/* ---------- Finder ---------- */
+.finder { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 22px; box-shadow: 0 20px 50px rgba(40, 44, 90, .08); }
+.finder-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.finder-tabs button { border: 1px solid var(--line); background: #f6f6fc; color: var(--muted); font: 700 .95rem var(--font); padding: 9px 18px; border-radius: 12px; cursor: pointer; transition: all .2s; }
+.finder-tabs button:hover { color: var(--ink); }
+.finder-tabs button.on { background: var(--grad); color: #fff; border-color: transparent; box-shadow: 0 8px 18px -6px rgba(124,77,255,.6); }
+.finder-row { display: flex; align-items: center; gap: 12px; border: 2px solid #dfe1f0; border-radius: 18px; padding: 6px 6px 6px 18px; transition: border-color .2s, box-shadow .2s; background: #fbfbff; }
+.finder-row:focus-within { border-color: #9b8cff; box-shadow: 0 0 0 5px rgba(124,77,255,.12); background: #fff; }
+.finder-row > svg { color: #9aa0bd; }
+.finder-row input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: 600 1.15rem var(--font); color: var(--ink); padding: 12px 0; }
+.finder-go { height: 54px; padding: 0 28px; border: 0; border-radius: 14px; background: var(--grad); color: #fff; font: 800 1.05rem var(--font); cursor: pointer; transition: transform .2s; }
+.finder-go:hover { transform: scale(1.03); }
+.finder-hint { color: var(--muted); font-size: .92rem; margin: 12px 4px 0; }
+.player { margin-top: 18px; animation: open .4s ease-out; }
+.player[hidden] { display: none; }
+.player-frame { position: relative; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: #000; }
+.player-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.player-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.btn-ghost { background: #f0f1f8; color: var(--ink); }
+@media (max-width: 560px) { .finder { padding: 16px; } .finder-go { padding: 0 18px; height: 48px; } .finder-row input { font-size: 1rem; } }

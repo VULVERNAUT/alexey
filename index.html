@@ -52,7 +52,29 @@
 </section>
 
 <section class="quick wrap" id="quick" aria-label="Быстрые ссылки">
-  <div class="sec-head reveal"><span class="kicker">Быстрый доступ</span><h2>Открыть в один клик</h2></div>
+  <div class="sec-head reveal"><span class="kicker">Поиск</span><h2>Что найти?</h2></div>
+  <form class="finder reveal" id="finder" autocomplete="off">
+    <div class="finder-tabs" role="tablist" aria-label="Где искать">
+      <button type="button" class="on" data-where="video" role="tab" aria-selected="true">Видео</button>
+      <button type="button" data-where="music" role="tab" aria-selected="false">Музыка</button>
+      <button type="button" data-where="movie" role="tab" aria-selected="false">Фильмы</button>
+      <button type="button" data-where="web" role="tab" aria-selected="false">Интернет</button>
+    </div>
+    <div class="finder-row">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="finder-q" type="text" placeholder="Название видео или ссылка на YouTube" aria-label="Что найти">
+      <button type="submit" class="finder-go">Найти</button>
+    </div>
+    <p class="finder-hint" id="finder-hint">Результаты откроются в новой вкладке. Ссылку на YouTube можно вставить сюда — видео откроется прямо на сайте.</p>
+    <div class="player" id="player" hidden>
+      <div class="player-frame"><iframe id="player-frame" title="Видео" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+      <div class="player-actions">
+        <a class="btn btn-green" id="player-dl" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Скачать это видео</a>
+        <button type="button" class="btn btn-ghost" id="player-close">Закрыть</button>
+      </div>
+    </div>
+  </form>
+  <div class="sec-head reveal" style="margin-top:56px"><span class="kicker">Быстрый доступ</span><h2>Открыть в один клик</h2></div>
   <div class="quick-grid">
     <a class="qcard reveal" href="https://docs.google.com/document/create" target="_blank" rel="noopener">
       <span class="qicon g-blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span>
