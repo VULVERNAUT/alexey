@@ -366,3 +366,64 @@
   input.addEventListener('input', autosize);
   document.querySelectorAll('[data-ask]').forEach((b) => b.addEventListener('click', () => ask(b.dataset.ask)));
 })();
+
+// ---------- Анимации: шапка, смена слов, параллакс, появление при прокрутке ----------
+(function () {
+  'use strict';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const top = document.getElementById('top');
+  const heroEl = document.getElementById('hero');
+  const onScroll = () => {
+    top.classList.toggle('scrolled', scrollY > 30);
+    top.classList.toggle('light', !!heroEl && scrollY > heroEl.offsetHeight - 72);
+  };
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // появление при прокрутке, с небольшой «лесенкой»
+  const groups = new Map();
+  document.querySelectorAll('.reveal').forEach((el) => {
+    const parent = el.parentElement;
+    const i = groups.get(parent) || 0; groups.set(parent, i + 1);
+    el.style.setProperty('--d', Math.min(i, 8) * 0.06 + 's');
+  });
+  if ('IntersectionObserver' in window && !reduce) {
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    }), { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+  } else {
+    document.querySelectorAll('.reveal').forEach((el) => el.classList.add('in'));
+  }
+
+  // сменяющиеся слова в заголовке
+  const word = document.querySelector('.rot-word');
+  const words = ['в пару кликов', 'без лишних вопросов', 'просто и понятно', 'с умным помощником'];
+  let wi = 0;
+  if (word && !reduce) setInterval(() => {
+    word.classList.add('out');
+    setTimeout(() => {
+      wi = (wi + 1) % words.length; word.textContent = words[wi];
+      word.classList.remove('out'); word.classList.add('pre');
+      void word.offsetWidth; word.classList.remove('pre');
+    }, 350);
+  }, 2800);
+
+  // параллакс карточек и свечение за курсором
+  const hero = document.getElementById('hero');
+  const cards = hero ? hero.querySelectorAll('[data-depth]') : [];
+  if (hero && !reduce && matchMedia('(pointer: fine)').matches) {
+    let raf = 0, x = 0, y = 0;
+    hero.addEventListener('pointermove', (e) => {
+      const r = hero.getBoundingClientRect();
+      x = (e.clientX - r.left) / r.width - 0.5; y = (e.clientY - r.top) / r.height - 0.5;
+      hero.style.setProperty('--mx', e.clientX - r.left + 'px');
+      hero.style.setProperty('--my', e.clientY - r.top + 'px');
+      if (!raf) raf = requestAnimationFrame(() => {
+        raf = 0;
+        cards.forEach((c) => { const d = +c.dataset.depth; c.style.transform = `translate3d(${-x * d}px, ${-y * d}px, 0)`; });
+      });
+    });
+    hero.addEventListener('pointerleave', () => cards.forEach((c) => (c.style.transform = '')));
+  }
+})();
