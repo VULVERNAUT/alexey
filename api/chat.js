@@ -79,7 +79,7 @@ function allowedOrigin(origin) {
 async function openStream(model, key, contents, withSearch) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model.name}:streamGenerateContent?alt=sse`;
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), model.timeout || 12000);
+  const timer = setTimeout(() => ctrl.abort(), model.timeout || 7000);
   const r = await fetch(url, {
     method: 'POST',
     signal: ctrl.signal,
