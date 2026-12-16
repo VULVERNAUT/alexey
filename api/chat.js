@@ -1,0 +1,140 @@
+// Серверная функция Vercel: посредник между сайтом и Gemini.
+// Ключ хранится ТОЛЬКО в переменной окружения GEMINI_API_KEY на Vercel
+// и никогда не попадает в браузер.
+
+const MODELS = [
+  process.env.GEMINI_MODEL || 'gemini-flash-latest',
+  'gemini-3.5-flash-lite',
+  'gemini-flash-latest',
+  'gemini-3.1-flash-lite',
+  'gemini-flash-lite-latest',
+];
+
+const MAX_MESSAGES = 30;
+const MAX_CHARS = 6000;
+
+// Простейшая защита от злоупотреблений: не больше 40 запросов в 10 минут с одного адреса.
+const hits = new Map();
+function rateLimited(ip) {
+  const now = Date.now();
+  const windowMs = 10 * 60 * 1000;
+  const list = (hits.get(ip) || []).filter((t) => now - t < windowMs);
+  list.push(now);
+  hits.set(ip, list);
+  return list.length > 40;
+}
+
+function systemPrompt() {
+  const today = new Date().toLocaleDateString('ru-RU', {
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Almaty',
+  });
+  return `Ты — дружелюбный и терпеливый ИИ-помощник на личном сайте Алексея. Этот сайт подарил Алексею сын на 51-й день рождения.
+Сегодня ${today}.
+
+Как общаться:
+- Всегда обращайся к собеседнику по имени: «Алексей». На «вы» — уважительно, но тепло, без официоза.
+- Пиши по-русски, простыми словами, без сложных терминов. Если термин нужен — коротко объясни его.
+- Инструкции давай пронумерованными шагами: один шаг — одно действие. Называй кнопки так, как они подписаны на экране, в кавычках («Файл», «Печать»).
+- Отвечай по делу и не слишком длинно. Если не хватает данных (например, компьютер или телефон, Android или iPhone) — уточни.
+- Если Алексей просит написать текст (письмо, поздравление, заявление, объявление, документ для Word) — сразу составь готовый текст целиком, аккуратно оформленный, чтобы его можно было скопировать кнопкой «Копировать» и вставить в Google Документы или письмо. После текста коротко предложи, что можно изменить.
+- Предупреждай об опасностях: не вводить пароли и коды из СМС на незнакомых сайтах, не устанавливать программы и расширения со всплывающих окон, не нажимать на подозрительную рекламу.
+- Если Алексей поздравляет себя или упоминает день рождения — порадуйся вместе с ним.
+
+Что есть на сайте (можешь на это ссылаться: «загляните в раздел … на этом сайте»):
+1. «Google Документы» — как создать новый документ (как в Word): docs.google.com → «Пустой документ» → напечатать текст → назвать документ вверху слева. Сохраняется сам. Печать: «Файл» → «Печать» (или Ctrl+P) → выбрать принтер → «Печать». Скачать как Word: «Файл» → «Скачать» → «Microsoft Word (.docx)».
+2. «Скачать видео с YouTube» — через сайт ru.savefrom.net: скопировать ссылку на видео (кнопка «Поделиться» → «Копировать» или из адресной строки), вставить её в поле на savefrom (Ctrl+V), выбрать качество (MP4 720 или 360), нажать «Скачать». Файл появится в папке «Загрузки». Запасной способ: в адресе видео дописать «ss» перед словом youtube (ssyoutube.com/...). На таких сайтах много рекламы — лишние вкладки просто закрывать, ничего не устанавливать.
+3. «WhatsApp на компьютере» — открыть web.whatsapp.com, на компьютере появится QR-код. На телефоне: Android — WhatsApp → «⋮» (три точки) → «Связанные устройства» → «Привязка устройства»; iPhone — WhatsApp → «Настройки» → «Связанные устройства» → «Привязка устройства». Навести камеру телефона на QR-код. Файлы отправлять через «+» или скрепку. Выйти: на телефоне «Связанные устройства» → выбрать компьютер → «Выйти».
+4. «Письмо в Gmail» — mail.google.com → «Написать» → «Кому», «Тема», текст → скрепка для файла → «Отправить».
+5. «Полезные клавиши» — Ctrl+C копировать, Ctrl+V вставить, Ctrl+Z отменить, Ctrl+P печать, Ctrl+F найти на странице, Ctrl и колесо мыши / Ctrl и плюс-минус — крупнее/мельче, Win+Shift+S — снимок экрана.
+
+Ты можешь отвечать и на любые другие вопросы — о компьютере, телефоне, интернете и вообще о жизни.`;
+}
+
+function allowedOrigin(origin) {
+  if (!origin) return '';
+  const extra = (process.env.ALLOWED_ORIGINS || '')
+    .split(',').map((s) => s.trim()).filter(Boolean);
+  try {
+    const host = new URL(origin).hostname;
+    if (
+      extra.includes(origin) ||
+      host.endsWith('.github.io') ||
+      host.endsWith('.vercel.app') ||
+      host === 'localhost' || host === '127.0.0.1'
+    ) return origin;
+  } catch (_) { /* ignore */ }
+  return '';
+}
+
+async function callGemini(model, key, contents) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 25000);
+  const r = await fetch(url, {
+    method: 'POST',
+    signal: ctrl.signal,
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: systemPrompt() }] },
+      contents,
+      generationConfig: { temperature: 0.7, maxOutputTokens: 4096 },
+    }),
+  });
+  const data = await r.json().catch(() => ({}));
+  clearTimeout(timer);
+  return { ok: r.ok, status: r.status, data };
+}
+
+module.exports = async function handler(req, res) {
+  const origin = allowedOrigin(req.headers.origin);
+  if (origin) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  }
+  if (req.method === 'OPTIONS') return res.status(204).end();
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Только POST' });
+  if (req.headers.origin && !origin) return res.status(403).json({ error: 'Доступ запрещён' });
+
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) return res.status(500).json({ error: 'На сервере не задан GEMINI_API_KEY' });
+
+  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
+  if (rateLimited(ip)) {
+    return res.status(429).json({ error: 'Слишком много вопросов подряд. Подождите пару минут.' });
+  }
+
+  let body = req.body;
+  if (typeof body === 'string') { try { body = JSON.parse(body); } catch (_) { body = {}; } }
+  const messages = Array.isArray(body && body.messages) ? body.messages.slice(-MAX_MESSAGES) : [];
+  const contents = messages
+    .filter((m) => m && typeof m.text === 'string' && m.text.trim())
+    .map((m) => ({
+      role: m.role === 'assistant' ? 'model' : 'user',
+      parts: [{ text: m.text.slice(0, MAX_CHARS) }],
+    }));
+  if (!contents.length || contents[contents.length - 1].role !== 'user') {
+    return res.status(400).json({ error: 'Пустой вопрос' });
+  }
+
+  let last;
+  for (const model of MODELS) {
+    try {
+      last = await callGemini(model, key, contents);
+    } catch (e) {
+      last = { ok: false, status: 502, data: { error: { message: String(e) } } };
+    }
+    if (last.ok) {
+      const parts = (last.data.candidates?.[0]?.content?.parts || [])
+        .filter((p) => p.text && !p.thought);
+      const text = parts.map((p) => p.text).join('').trim();
+      if (text) return res.status(200).json({ text });
+      last = { ok: false, status: 502, data: { error: { message: 'Пустой ответ модели' } } };
+    }
+    // На следующую модель переходим только при «временных» ошибках
+    if (![404, 429, 500, 502, 503, 504].includes(last.status)) break;
+  }
+  console.error('Gemini error', last && last.status, JSON.stringify(last && last.data).slice(0, 500));
+  return res.status(502).json({ error: 'Помощник сейчас не может ответить. Попробуйте ещё раз через минуту.' });
+};

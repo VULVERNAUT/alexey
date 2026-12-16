@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Алексей, с днём рождения! — шпаргалка и помощник</title>
+<meta name="description" content="Личный сайт-подарок для Алексея: инструкции и умный помощник.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎂</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="hero-kicker">🎁 Подарок от сына</p>
+    <h1>Алексей, с днём рождения!</h1>
+    <p class="hero-age"><span>51</span> год — отличный возраст, чтобы всё в компьютере было просто и понятно.</p>
+    <p class="hero-text">Здесь собраны пошаговые инструкции с картинками и ссылками на нужные сайты. А если что-то непонятно — справа внизу всегда есть <b>помощник</b>: спросите его о чём угодно, он подскажет или напишет за вас письмо или текст.</p>
+    <div class="hero-actions">
+      <a class="btn btn-light" href="#guides">Открыть инструкции ↓</a>
+      <button class="btn btn-gold" type="button" data-open-chat>💬 Спросить помощника</button>
+    </div>
+  </div>
+</header>
+
+<nav class="quick wrap" aria-label="Быстрые ссылки">
+  <h2>Быстрые ссылки</h2>
+  <div class="quick-grid">
+    <a class="qcard" href="https://docs.google.com/document/create" target="_blank" rel="noopener">
+      <span class="qicon" style="background:#e8f0fe">📄</span>
+      <b>Новый документ</b><small>Google Документы</small>
+    </a>
+    <a class="qcard" href="https://ru.savefrom.net/247hU/" target="_blank" rel="noopener">
+      <span class="qicon" style="background:#e6f4ea">⬇️</span>
+      <b>Скачать видео</b><small>SaveFrom</small>
+    </a>
+    <a class="qcard" href="https://web.whatsapp.com/" target="_blank" rel="noopener">
+      <span class="qicon" style="background:#dcf8c6">💬</span>
+      <b>WhatsApp</b><small>на компьютере</small>
+    </a>
+    <a class="qcard" href="https://www.youtube.com/" target="_blank" rel="noopener">
+      <span class="qicon" style="background:#fde7e7">▶️</span>
+      <b>YouTube</b><small>видео</small>
+    </a>
+    <a class="qcard" href="https://mail.google.com/mail/?view=cm" target="_blank" rel="noopener">
+      <span class="qicon" style="background:#fef3e2">✉️</span>
+      <b>Написать письмо</b><small>Gmail</small>
+    </a>
+    <a class="qcard" href="https://translate.google.com/?sl=auto&tl=ru" target="_blank" rel="noopener">
+      <span class="qicon" style="background:#eef0ff">🌐</span>
+      <b>Переводчик</b><small>Google</small>
+    </a>
+    <a class="qcard" href="https://docs.google.com/document/" target="_blank" rel="noopener">
+      <span class="qicon" style="background:#e8f0fe">🗂️</span>
+      <b>Мои документы</b><small>все сохранённые</small>
+    </a>
+    <a class="qcard" href="https://www.google.com/" target="_blank" rel="noopener">
+      <span class="qicon" style="background:#f1f3f4">🔍</span>
+      <b>Поиск</b><small>Google</small>
+    </a>
+  </div>
+</nav>
+
+<main id="guides" class="wrap">
+  <h2>Инструкции</h2>
+  <p class="lead">Нажмите на нужную тему — откроются шаги. Красной рамкой на картинках показано, <b>куда нажимать</b>.</p>
+
+  <!-- ===================== GOOGLE DOCS ===================== -->
+  <details class="guide" id="docs">
+    <summary>
+      <span class="gicon" style="background:#4285f4">📄</span>
+      <span><b>Google Документы</b><small>создать новый файл (как Word), напечатать текст, распечатать</small></span>
+    </summary>
+    <div class="guide-body">
+      <p class="note">Google Документы — это тот же Word, только в интернете. Ничего устанавливать не надо, всё <b>сохраняется само</b>. Нужен только вход в аккаунт Google (тот же, что и для почты Gmail или телефона Android).</p>
+
+      <ol class="steps">
+        <li>
+          <div class="step-text">
+            <h3>Откройте Google Документы</h3>
+            <p>Нажмите кнопку ниже — откроется сайт <b>docs.google.com</b>. Если попросит войти — введите свою почту Gmail и пароль.</p>
+            <a class="btn btn-blue" href="https://docs.google.com/document/" target="_blank" rel="noopener">Открыть Google Документы ↗</a>
+          </div>
+          <figure class="shot">
+            <div class="bar"><i></i><i></i><i></i><span class="url">docs.google.com/document</span></div>
+            <div class="scr scr-docs-home">
+              <div class="m-top"><span class="m-logo blue">▤</span> Документы <span class="m-search">Поиск</span></div>
+              <p class="m-label">Создать документ</p>
+              <div class="m-row">
+                <div class="m-tile target"><span class="m-plus">+</span><small>Пустой документ</small></div>
+                <div class="m-tile dim"><small>Резюме</small></div>
+                <div class="m-tile dim"><small>Письмо</small></div>
+              </div>
+            </div>
+          </figure>
+        </li>
+        <li>
+          <div class="step-text">
+            <h3>Нажмите «Пустой документ»</h3>
+            <p>Это большой квадрат с цветным <b>плюсом</b> слева вверху. Откроется чистый лист.</p>
+            <p class="tip">💡 Самый быстрый способ — кнопка «Новый документ» в быстрых ссылках вверху этого сайта: она сразу открывает чистый лист.</p>
+          </div>
+          <figure class="shot">
+            <div class="bar"><i></i><i></i><i></i><span class="url">docs.google.com/document/d/…/edit</span></div>
+            <div class="scr scr-docs-edit">
+              <div class="m-top"><span class="m-logo blue">▤</span> <span class="m-docname target">Новый документ</span></div>
+              <div class="m-menu"><span>Файл</span><span>Правка</span><span>Вид</span><span>Вставка</span><span>Формат</span></div>
+              <div class="m-tools">↶ ↷ 🖨 &nbsp;100% &nbsp;Обычный текст &nbsp;Arial &nbsp;<b>B</b> <i>I</i> <u>U</u></div>
+              <div class="m-page"><p>Здравствуйте!</p><p class="m-lines"></p><span class="m-cursor"></span></div>
+            </div>
+          </figure>
+        </li>
+        <li>
+          <div class="step-text">
+            <h3>Напечатайте текст и дайте имя документу</h3>
+            <p>Просто начинайте печатать. Чтобы назвать документ — нажмите на надпись <b>«Новый документ»</b> слева вверху, напишите название и нажмите <kbd>Enter</kbd>.</p>
+            <p>Кнопки <b>B</b> — жирный, <i>I</i> — курсив, рядом размер шрифта. Ошиблись — нажмите <kbd>Ctrl</kbd> + <kbd>Z</kbd>, это отменит последнее действие.</p>
+            <p class="tip">💡 Не знаете, что написать? Попросите помощника: «Напиши заявление на отпуск» — потом нажмите «Копировать» и вставьте в документ через <kbd>Ctrl</kbd> + <kbd>V</kbd>.</p>
+          </div>
+        </li>
+        <li>
+          <div class="step-text">
+            <h3>Распечатайте</h3>
+            <p>Нажмите вверху <b>«Файл»</b> → <b>«Печать»</b> (или сразу <kbd>Ctrl</kbd> + <kbd>P</kbd>). Откроется окно печати: выберите свой принтер в строке «Принтер» и нажмите синюю кнопку <b>«Печать»</b>.</p>
+          </div>
+          <figure class="shot">
+            <div class="bar"><i></i><i></i><i></i><span class="url">docs.google.com/document/d/…/edit</span></div>
+            <div class="scr scr-docs-edit">
+              <div class="m-menu"><span class="on">Файл</span><span>Правка</span><span>Вид</span></div>
+              <div class="m-dropdown">
+                <div>📄 Создать</div><div>📂 Открыть</div><div>📑 Создать копию</div>
+                <div>⬇️ Скачать ▸</div>
+                <div class="sep"></div>
+                <div class="target">🖨 Печать <kbd>Ctrl+P</kbd></div>
+              </div>
+            </div>
+          </figure>
+        </li>
+        <li>
+          <div class="step-text">
+            <h3>Если нужен именно файл Word</h3>
+            <p><b>«Файл»</b> → <b>«Скачать»</b> → <b>«Microsoft Word (.docx)»</b>. Файл попадёт в папку <b>«Загрузки»</b> на компьютере — его можно отправить по почте или в WhatsApp.</p>
+            <p>Все ваши документы всегда лежат на главной странице <a href="https://docs.google.com/document/" target="_blank" rel="noopener">docs.google.com</a> — в списке «Недавние документы».</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </details>
+
+  <!-- ===================== YOUTUBE ===================== -->
+  <details class="guide" id="video">
+    <summary>
+      <span class="gicon" style="background:#e53935">⬇️</span>
+      <span><b>Скачать видео с YouTube</b><small>через сайт SaveFrom — по ссылке на видео</small></span>
+    </summary>
+    <div class="guide-body">
+      <p class="note warn">⚠️ На сайтах для скачивания много рекламы. <b>Никогда не устанавливайте</b> программы и расширения, которые они предлагают, и не разрешайте «уведомления». Если открылась лишняя вкладка с рекламой — просто закройте её крестиком.</p>
+
+      <ol class="steps">
+        <li>
+          <div class="step-text">
+            <h3>Скопируйте ссылку на видео</h3>
+            <p>Откройте нужное видео на YouTube. Под видео нажмите <b>«Поделиться»</b> → <b>«Копировать»</b>.</p>
+            <p>Или: нажмите один раз на адресную строку вверху (адрес выделится синим) и нажмите <kbd>Ctrl</kbd> + <kbd>C</kbd>.</p>
+          </div>
+          <figure class="shot">
+            <div class="bar"><i></i><i></i><i></i><span class="url sel">youtube.com/watch?v=dQw4…</span></div>
+            <div class="scr scr-yt">
+              <div class="m-video">▶</div>
+              <div class="m-yt-title">Название видео</div>
+              <div class="m-yt-btns"><span>👍 1,2 тыс.</span><span class="target">↗ Поделиться</span><span>⋯</span></div>
+              <div class="m-share"><span>youtu.be/dQw4…</span><b class="target">Копировать</b></div>
+            </div>
+          </figure>
+        </li>
+        <li>
+          <div class="step-text">
+            <h3>Откройте SaveFrom</h3>
+            <p>Нажмите кнопку — откроется сайт для скачивания.</p>
+            <a class="btn btn-green" href="https://ru.savefrom.net/247hU/" target="_blank" rel="noopener">Открыть SaveFrom ↗</a>
+          </div>
+        </li>
+        <li>
+          <div class="step-text">
+            <h3>Вставьте ссылку в поле</h3>
+            <p>Нажмите мышкой в большое поле «Вставьте ссылку» и нажмите <kbd>Ctrl</kbd> + <kbd>V</kbd> (или правая кнопка мыши → «Вставить»). Подождите несколько секунд — появится картинка видео.</p>
+          </div>
+          <figure class="shot">
+            <div class="bar"><i></i><i></i><i></i><span class="url">ru.savefrom.net</span></div>
+            <div class="scr scr-sf">
+              <div class="m-sf-logo">SaveFrom.net</div>
+              <div class="m-sf-form"><span class="m-sf-input target">https://youtu.be/dQw4…</span><span class="m-sf-go">➜</span></div>
+              <small>Вставьте ссылку и нажмите Enter</small>
+            </div>
+          </figure>
+        </li>
+        <li>
+          <div class="step-text">
+            <h3>Выберите качество и нажмите «Скачать»</h3>
+            <p>Справа от картинки видео — зелёная кнопка <b>«Скачать»</b> и рядом качество. <b>MP4 720</b> — хорошее качество, <b>MP4 360</b> — файл поменьше.</p>
+            <p>Видео сохранится в папку <b>«Загрузки»</b>. Её можно открыть сочетанием <kbd>Ctrl</kbd> + <kbd>J</kbd> прямо в браузере.</p>
+          </div>
+          <figure class="shot">
+            <div class="bar"><i></i><i></i><i></i><span class="url">ru.savefrom.net</span></div>
+            <div class="scr scr-sf">
+              <div class="m-sf-result">
+                <div class="m-thumb">▶</div>
+                <div><b>Название видео</b><div class="m-sf-dl"><span class="m-q">MP4 720 ▾</span><span class="m-dl target">Скачать</span></div></div>
+              </div>
+            </div>
+          </figure>
+        </li>
+        <li>
+          <div class="step-text">
+            <h3>Если сайт не сработал — запасной способ</h3>
+            <p>В адресе видео допишите две буквы <b>ss</b> перед словом youtube и нажмите <kbd>Enter</kbd>:</p>
+            <p class="code">www.<b class="red">ss</b>youtube.com/watch?v=…</p>
+            <p>Сразу откроется страница скачивания этого видео.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </details>
+
+  <!-- ===================== WHATSAPP ===================== -->
+  <details class="guide" id="whatsapp">
+    <summary>
+      <span class="gicon" style="background:#25d366">💬</span>
+      <span><b>WhatsApp на компьютере</b><small>WhatsApp Web: открыть, отсканировать QR-код телефоном</small></span>
+    </summary>
+    <div class="guide-body">
+      <p class="note">Переписка с телефона появится на большом экране компьютера. Удобно печатать на клавиатуре и отправлять файлы. Понадобятся <b>компьютер и телефон</b> с WhatsApp.</p>
+
+      <ol class="steps">
+        <li>
+          <div class="step-text">
+            <h3>На компьютере откройте WhatsApp Web</h3>
+            <p>Нажмите кнопку — на экране появится чёрно-белый квадрат — <b>QR-код</b>. Оставьте эту страницу открытой.</p>
+            <a class="btn btn-wa" href="https://web.whatsapp.com/" target="_blank" rel="noopener">Открыть WhatsApp Web ↗</a>
+          </div>
+          <figure class="shot">
+            <div class="bar"><i></i><i></i><i></i><span class="url">web.whatsapp.com</span></div>
+            <div class="scr scr-wa">
+              <div>
+                <b>Чтобы войти, отсканируйте QR-код</b>
+                <ol><li>Откройте WhatsApp на телефоне</li><li>Нажмите ⋮ или «Настройки»</li><li>«Связанные устройства»</li><li>Наведите телефон на экран</li></ol>
+              </div>
+              <div class="m-qr target"><span></span></div>
+            </div>
+          </figure>
+        </li>
+        <li>
+          <div class="step-text">
+            <h3>На телефоне откройте «Связанные устройства»</h3>
+            <div class="two">
+              <div class="os"><b>📱 Android</b><p>Откройте WhatsApp → нажмите <b>⋮</b> (три точки справа вверху) → <b>«Связанные устройства»</b>.</p></div>
+              <div class="os"><b>🍏 iPhone</b><p>Откройте WhatsApp → внизу <b>«Настройки»</b> → <b>«Связанные устройства»</b>.</p></div>
+            </div>
+          </div>
+          <figure class="shot phone">
+            <div class="scr scr-phone">
+              <div class="m-ph-top">WhatsApp <span>⋮</span></div>
+              <div class="m-ph-menu">
+                <div>Новая группа</div><div>Новая рассылка</div>
+                <div class="target">Связанные устройства</div>
+                <div>Избранные</div><div>Настройки</div>
+              </div>
+            </div>
+          </figure>
+        </li>
+        <li>
+          <div class="step-text">
+            <h3>Нажмите «Привязка устройства» и наведите камеру</h3>
+            <p>Нажмите зелёную кнопку <b>«Привязка устройства»</b>. Телефон может попросить отпечаток пальца или код — это нормально. Затем <b>наведите камеру телефона на QR-код</b> на экране компьютера, чтобы квадрат целиком попал в рамку.</p>
+            <p>Через пару секунд на компьютере откроются все ваши чаты. 🎉</p>
+          </div>
+          <figure class="shot phone">
+            <div class="scr scr-phone">
+              <div class="m-ph-top">← Связанные устройства</div>
+              <div class="m-ph-center">
+                <div class="m-devices">💻📱</div>
+                <p>Используйте WhatsApp на других устройствах</p>
+                <span class="m-ph-btn target">Привязка устройства</span>
+              </div>
+            </div>
+          </figure>
+        </li>
+        <li>
+          <div class="step-text">
+            <h3>Как пользоваться</h3>
+            <ul class="plain">
+              <li>Слева — список чатов, нажмите на нужный.</li>
+              <li>Внизу — поле «Введите сообщение». Напечатайте и нажмите <kbd>Enter</kbd>.</li>
+              <li>Отправить фото или документ — значок <b>«+»</b> (или скрепка 📎) слева от поля.</li>
+              <li>Выйти на чужом компьютере: на телефоне «Связанные устройства» → нажмите на компьютер → <b>«Выйти»</b>.</li>
+            </ul>
+          </div>
+          <figure class="shot">
+            <div class="bar"><i></i><i></i><i></i><span class="url">web.whatsapp.com</span></div>
+            <div class="scr scr-wachat">
+              <div class="m-wa-list"><div class="on">👩 Жена</div><div>👨 Сын</div><div>👥 Семья</div></div>
+              <div class="m-wa-chat">
+                <div class="m-msg in">С днём рождения! 🎂</div>
+                <div class="m-msg out">Спасибо! ❤️</div>
+                <div class="m-wa-input"><span class="target">+</span><i>Введите сообщение</i></div>
+              </div>
+            </div>
+          </figure>
+        </li>
+      </ol>
+    </div>
+  </details>
+
+  <!-- ===================== GMAIL ===================== -->
+  <details class="guide" id="gmail">
+    <summary>
+      <span class="gicon" style="background:#f4a31b">✉️</span>
+      <span><b>Отправить письмо в Gmail</b><small>написать, прикрепить файл, отправить</small></span>
+    </summary>
+    <div class="guide-body">
+      <ol class="steps">
+        <li>
+          <div class="step-text">
+            <h3>Нажмите «Написать»</h3>
+            <p>Откройте почту и нажмите слева вверху кнопку <b>«Написать»</b> с карандашом. Справа снизу откроется окошко нового письма.</p>
+            <a class="btn btn-blue" href="https://mail.google.com/" target="_blank" rel="noopener">Открыть Gmail ↗</a>
+          </div>
+        </li>
+        <li>
+          <div class="step-text">
+            <h3>Заполните письмо</h3>
+            <p><b>«Кому»</b> — адрес почты получателя (например, ivanov@mail.ru). <b>«Тема»</b> — коротко, о чём письмо. Ниже — сам текст.</p>
+            <p>Прикрепить файл — значок <b>скрепки 📎</b> внизу, выберите файл в папке и нажмите «Открыть».</p>
+            <p>Готово — нажмите синюю кнопку <b>«Отправить»</b>.</p>
+            <p class="tip">💡 Помощник может составить письмо за вас: «Напиши вежливое письмо в управляющую компанию про протечку крыши».</p>
+          </div>
+          <figure class="shot">
+            <div class="bar"><i></i><i></i><i></i><span class="url">mail.google.com</span></div>
+            <div class="scr scr-mail">
+              <div class="m-mail-head">Новое сообщение <span>_ ⤢ ✕</span></div>
+              <div class="m-mail-row">Кому: <i>ivanov@mail.ru</i></div>
+              <div class="m-mail-row">Тема: <i>Документы</i></div>
+              <div class="m-mail-body">Добрый день! Высылаю документы…</div>
+              <div class="m-mail-foot"><span class="m-send target">Отправить</span> <span>A</span><span class="target2">📎</span><span>🔗</span><span>😊</span></div>
+            </div>
+          </figure>
+        </li>
+      </ol>
+    </div>
+  </details>
+
+  <!-- ===================== KEYS ===================== -->
+  <details class="guide" id="keys">
+    <summary>
+      <span class="gicon" style="background:#5f6368">⌨️</span>
+      <span><b>Полезные клавиши</b><small>копировать, вставить, отменить, найти, снимок экрана</small></span>
+    </summary>
+    <div class="guide-body">
+      <p class="note">Зажмите первую клавишу и, не отпуская, нажмите вторую.</p>
+      <div class="keys">
+        <div><span><kbd>Ctrl</kbd> + <kbd>C</kbd></span>Копировать выделенное</div>
+        <div><span><kbd>Ctrl</kbd> + <kbd>V</kbd></span>Вставить</div>
+        <div><span><kbd>Ctrl</kbd> + <kbd>Z</kbd></span>Отменить последнее действие</div>
+        <div><span><kbd>Ctrl</kbd> + <kbd>A</kbd></span>Выделить всё</div>
+        <div><span><kbd>Ctrl</kbd> + <kbd>P</kbd></span>Печать</div>
+        <div><span><kbd>Ctrl</kbd> + <kbd>F</kbd></span>Найти слово на странице</div>
+        <div><span><kbd>Ctrl</kbd> + <kbd>+</kbd> / <kbd>−</kbd></span>Сделать крупнее / мельче</div>
+        <div><span><kbd>Ctrl</kbd> + <kbd>0</kbd></span>Вернуть обычный размер</div>
+        <div><span><kbd>Ctrl</kbd> + <kbd>J</kbd></span>Открыть «Загрузки» в браузере</div>
+        <div><span><kbd>Ctrl</kbd> + <kbd>T</kbd></span>Новая вкладка</div>
+        <div><span><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>T</kbd></span>Вернуть случайно закрытую вкладку</div>
+        <div><span><kbd>Win</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd></span>Снимок экрана (скриншот)</div>
+      </div>
+    </div>
+  </details>
+
+  <section class="ai-promo">
+    <div>
+      <h2>🤖 Ваш личный помощник</h2>
+      <p>Он знает всё, что написано на этом сайте, и много чего ещё. Пишите ему как человеку — простыми словами. Он может:</p>
+      <ul class="plain">
+        <li>объяснить по шагам, как что-то сделать на компьютере или телефоне;</li>
+        <li>написать письмо, поздравление, заявление или любой текст для документа;</li>
+        <li>ответить на любой вопрос — от рецепта до совета по ремонту.</li>
+      </ul>
+    </div>
+    <div class="prompts">
+      <button type="button" data-ask="Как распечатать документ из Google Документов?">Как распечатать документ?</button>
+      <button type="button" data-ask="Напиши вежливое письмо коллегам с благодарностью за поздравления с днём рождения.">Письмо с благодарностью</button>
+      <button type="button" data-ask="Как отправить фото с компьютера в WhatsApp?">Фото в WhatsApp</button>
+      <button type="button" data-ask="Помоги составить заявление на отпуск.">Заявление на отпуск</button>
+    </div>
+  </section>
+</main>
+
+<footer class="foot wrap">
+  <p>Сделано с любовью для папы ❤️ С днём рождения!</p>
+</footer>
+
+<!-- ===================== ЧАТ ===================== -->
+<button id="chat-fab" type="button" aria-label="Открыть помощника" data-open-chat>
+  <span class="fab-icon">🤖</span><span class="fab-text">Помощник</span>
+</button>
+
+<section id="chat" class="chat" aria-label="Помощник" hidden>
+  <header class="chat-head">
+    <div class="chat-title"><span class="ava">🤖</span><div><b>Помощник</b><small>отвечает Алексею</small></div></div>
+    <div class="chat-btns">
+      <button type="button" id="chat-clear" title="Очистить историю" aria-label="Очистить историю">🗑</button>
+      <button type="button" id="chat-expand" title="Развернуть" aria-label="Развернуть">⤢</button>
+      <button type="button" id="chat-close" title="Закрыть" aria-label="Закрыть">✕</button>
+    </div>
+  </header>
+  <div id="chat-log" class="chat-log" aria-live="polite"></div>
+  <form id="chat-form" class="chat-form">
+    <textarea id="chat-input" rows="1" placeholder="Напишите вопрос…" aria-label="Ваш вопрос"></textarea>
+    <button type="submit" id="chat-send" aria-label="Отправить">➤</button>
+  </form>
+</section>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
